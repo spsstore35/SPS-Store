@@ -56,7 +56,7 @@ const TROOPS_BY_MAG: Record<string, { v: string; k: string }[]> = {
 // Antony (voice notes, 1 Dec 2026): extra follow-up question after Fare2, labels in words,
 // saved with the order in the team field.
 const FOLLOWUP_BY_TROOP: Record<string, { qk: string; opts: { v: string; k: string }[] }> = {
-  Kashafeen: { qk: 'fqFare2', opts: [{ v: 'Fare2 wahed', k: 'fqF1' }, { v: 'Fare2 etneen', k: 'fqF2' }] },
+  Kashafeen: { qk: 'fqFare2', opts: [{ v: 'Fare2 1', k: 'fqF1' }, { v: 'Fare2 2', k: 'fqF2' }] },
   Ashbal: { qk: 'fqAshBal', opts: [{ v: 'Ash', k: 'fqAsh' }, { v: 'Bal', k: 'fqBal' }] },
   Zahrat: { qk: 'fqBouqa', opts: [{ v: 'Bouqa 1', k: 'fqB1' }, { v: 'Bouqa 2', k: 'fqB2' }, { v: 'Bouqa 3', k: 'fqB3' }] },
   Morshedat: { qk: 'fqMag', opts: [{ v: 'Magmo3a A', k: 'fqMA' }, { v: 'Magmo3a B', k: 'fqMB' }, { v: 'Magmo3a C', k: 'fqMC' }] },
@@ -84,7 +84,7 @@ const T: Record<Lang, Record<string, string>> = {
     name: 'Full name', phone: 'Phone number',
     magmo3a: 'Magmo3a', chooseMag: 'Choose…', ash1: '3ashera 1', ash2: '3ashera 2',
     fare2: 'Fare2 (team name)', raht: 'Raht / Tale3a name',
-    fqFare2: 'Fare2 wahed or Fare2 etneen?', fqF1: 'Fare2 wahed', fqF2: 'Fare2 etneen',
+    fqFare2: 'Fare2 1 or Fare2 2?', fqF1: 'Fare2 1', fqF2: 'Fare2 2',
     fqAshBal: 'Ash or Bal?', fqAsh: 'Ash', fqBal: 'Bal',
     fqBouqa: 'Bouqa 1, 2 or 3?', fqB1: 'Bouqa 1', fqB2: 'Bouqa 2', fqB3: 'Bouqa 3',
     fqMag: 'Magmo3a A, B or C?', fqMA: 'Magmo3a A', fqMB: 'Magmo3a B', fqMC: 'Magmo3a C',
@@ -111,7 +111,7 @@ const T: Record<Lang, Record<string, string>> = {
     send: 'Send my order', sending: 'Sending…', note: 'Your order counts only after we confirm your payment.',
     items1: 'item', itemsN: 'items',
     eName: 'Please type your name.', ePhone: 'Please type a valid phone number.',
-    eMag: 'Please choose your Magmo3a.', eFare2: 'Please choose your Fare2 (team).', eRaht: 'Please type your Raht / Tale3a name.', eExtra: 'Please answer the extra question.',
+    eMag: 'Please choose your Magmo3a.', eFare2: 'Please choose your Fare2 (team).', eRaht: 'Please type your Raht / Tale3a name.', eExtra: 'Please answer the extra question.', chooseMagFirst: 'Please choose the group first',
     eCart: 'Please add at least one item.', ePay: 'Please choose how you will pay: Cash or Instapay.', eCaptcha: 'Please complete the "I am human" check.',
     eGeneric: 'Something went wrong. Please try again.', eRate: 'Too many orders. Please try again later.', eItem: 'One of the items is not available anymore. Please refresh the page.',
     doneTitle: 'Order received', orderNo: 'Order number', next: 'Next step: pay by Instapay',
@@ -132,7 +132,7 @@ const T: Record<Lang, Record<string, string>> = {
     name: 'الاسم بالكامل', phone: 'رقم التليفون',
     magmo3a: 'المجموعة', chooseMag: 'اختار…', ash1: 'عشيرة 1', ash2: 'عشيرة 2',
     fare2: 'الفريق (اسم الفريق)', raht: 'اسم الرهط / الطليعة',
-    fqFare2: 'فريق واحد ولا فريق اتنين؟', fqF1: 'فريق واحد', fqF2: 'فريق اتنين',
+    fqFare2: 'فريق ١ ولا فريق ٢؟', fqF1: 'فريق ١', fqF2: 'فريق ٢',
     fqAshBal: 'أش ولا بال؟', fqAsh: 'أش', fqBal: 'بال',
     fqBouqa: 'باقة 1 ولا 2 ولا 3؟', fqB1: 'باقة ١', fqB2: 'باقة ٢', fqB3: 'باقة ٣',
     fqMag: 'مجموعة A ولا B ولا C؟', fqMA: 'مجموعة A', fqMB: 'مجموعة B', fqMC: 'مجموعة C',
@@ -159,7 +159,7 @@ const T: Record<Lang, Record<string, string>> = {
     send: 'ابعت الطلب', sending: 'جاري الإرسال…', note: 'طلبك بيتحسب بس بعد ما نتأكد من الدفع.',
     items1: 'منتج', itemsN: 'منتجات',
     eName: 'اكتب اسمك من فضلك.', ePhone: 'اكتب رقم تليفون صحيح.',
-    eMag: 'اختار المجموعة.', eFare2: 'اختار الفريق.', eRaht: 'اكتب اسم الرهط / الطليعة.', eExtra: 'جاوب على السؤال الإضافي.',
+    eMag: 'اختار المجموعة.', eFare2: 'اختار الفريق.', eRaht: 'اكتب اسم الرهط / الطليعة.', eExtra: 'جاوب على السؤال الإضافي.', chooseMagFirst: 'برجاء اختيار المجموعة أولاً',
     eCart: 'اختار منتج واحد على الأقل.', ePay: 'اختار طريقة الدفع: كاش أو إنستاباي.', eCaptcha: 'أكمل خانة "أنا مش روبوت".',
     eGeneric: 'حصلت مشكلة. حاول تاني.', eRate: 'طلبات كتير. حاول تاني بعد شوية.', eItem: 'منتج من اللي اخترتهم مبقاش متاح. اعمل تحديث للصفحة.',
     doneTitle: 'تم استلام طلبك', orderNo: 'رقم الطلب', next: 'الخطوة الجاية: الدفع بإنستاباي',
@@ -569,7 +569,7 @@ const App: React.FC = () => {
 
                   <label className="st-label">{t('fare2')}</label>
                   <select className={box} value={fare2} onChange={(e) => { setFare2(e.target.value); setExtra(''); }} disabled={!magmo3a}>
-                    <option value="">{t('chooseFare2')}</option>
+                    <option value="">{magmo3a ? t('chooseFare2') : t('chooseMagFirst')}</option>
                     {(TROOPS_BY_MAG[magmo3a] || []).map((tr) => <option key={tr.v} value={tr.v}>{t(tr.k)}</option>)}
                   </select>
 
