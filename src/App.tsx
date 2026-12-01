@@ -56,7 +56,7 @@ const TROOPS_BY_MAG: Record<string, { v: string; k: string }[]> = {
 // saved with the order in the team field.
 const FOLLOWUP_BY_TROOP: Record<string, { qk: string; opts: { v: string; k: string }[] }> = {
   Kashafeen: { qk: 'fqFare2', opts: [{ v: 'Fare2 wahed', k: 'fqF1' }, { v: 'Fare2 etneen', k: 'fqF2' }] },
-  Ashbal: { qk: 'fqBaka', opts: [{ v: 'Baka 1', k: 'fqK1' }, { v: 'Baka 2', k: 'fqK2' }, { v: 'Baka 3', k: 'fqK3' }] },
+  Ashbal: { qk: 'fqAshBal', opts: [{ v: 'Ash', k: 'fqAsh' }, { v: 'Bal', k: 'fqBal' }] },
   Zahrat: { qk: 'fqBouqa', opts: [{ v: 'Bouqa 1', k: 'fqB1' }, { v: 'Bouqa 2', k: 'fqB2' }, { v: 'Bouqa 3', k: 'fqB3' }] },
   Morshedat: { qk: 'fqMag', opts: [{ v: 'Magmo3a A', k: 'fqMA' }, { v: 'Magmo3a B', k: 'fqMB' }, { v: 'Magmo3a C', k: 'fqMC' }] },
 };
@@ -84,7 +84,7 @@ const T: Record<Lang, Record<string, string>> = {
     magmo3a: 'Magmo3a', chooseMag: 'Choose…', ash1: '3ashera 1', ash2: '3ashera 2',
     fare2: 'Fare2 (team name)', raht: 'Raht / Tale3a name',
     fqFare2: 'Fare2 wahed or Fare2 etneen?', fqF1: 'Fare2 wahed', fqF2: 'Fare2 etneen',
-    fqBaka: 'Baka 1, 2 or 3?', fqK1: 'Baka 1', fqK2: 'Baka 2', fqK3: 'Baka 3',
+    fqAshBal: 'Ash or Bal?', fqAsh: 'Ash', fqBal: 'Bal',
     fqBouqa: 'Bouqa 1, 2 or 3?', fqB1: 'Bouqa 1', fqB2: 'Bouqa 2', fqB3: 'Bouqa 3',
     fqMag: 'Magmo3a A, B or C?', fqMA: 'Magmo3a A', fqMB: 'Magmo3a B', fqMC: 'Magmo3a C',
     backHome: 'Back to store home',
@@ -122,7 +122,7 @@ const T: Record<Lang, Record<string, string>> = {
     magmo3a: 'المجموعة', chooseMag: 'اختار…', ash1: 'عشيرة 1', ash2: 'عشيرة 2',
     fare2: 'الفريق (اسم الفريق)', raht: 'اسم الرهط / الطليعة',
     fqFare2: 'فريق واحد ولا فريق اتنين؟', fqF1: 'فريق واحد', fqF2: 'فريق اتنين',
-    fqBaka: 'باكا 1 ولا 2 ولا 3؟', fqK1: 'باكا ١', fqK2: 'باكا ٢', fqK3: 'باكا ٣',
+    fqAshBal: 'أش ولا بال؟', fqAsh: 'أش', fqBal: 'بال',
     fqBouqa: 'باقة 1 ولا 2 ولا 3؟', fqB1: 'باقة ١', fqB2: 'باقة ٢', fqB3: 'باقة ٣',
     fqMag: 'مجموعة A ولا B ولا C؟', fqMA: 'مجموعة A', fqMB: 'مجموعة B', fqMC: 'مجموعة C',
     backHome: 'رجوع لصفحة المتجر',
