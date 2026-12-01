@@ -52,6 +52,14 @@ const TROOPS_BY_MAG: Record<string, { v: string; k: string }[]> = {
   '3ashera 1': [{ v: 'Zahrat', k: 'trZahrat' }, { v: 'Morshedat', k: 'trMorshedat' }, { v: '3ashera 1', k: 'ash1' }],
   '3ashera 2': [{ v: 'Ashbal', k: 'trAshbal' }, { v: 'Kashafeen', k: 'trKashafeen' }, { v: '3ashera 2', k: 'ash2' }],
 };
+// Antony (voice notes, 1 Dec 2026): extra follow-up question after Fare2, labels in words,
+// saved with the order in the team field.
+const FOLLOWUP_BY_TROOP: Record<string, { qk: string; opts: { v: string; k: string }[] }> = {
+  Kashafeen: { qk: 'fqFare2', opts: [{ v: 'Fare2 wahed', k: 'fqF1' }, { v: 'Fare2 etneen', k: 'fqF2' }] },
+  Ashbal: { qk: 'fqAshBal', opts: [{ v: 'Ash', k: 'fqAsh' }, { v: 'Bal', k: 'fqBal' }] },
+  Zahrat: { qk: 'fqBouqa', opts: [{ v: 'Bouqa 1', k: 'fqB1' }, { v: 'Bouqa 2', k: 'fqB2' }, { v: 'Bouqa 3', k: 'fqB3' }] },
+  Morshedat: { qk: 'fqMag', opts: [{ v: 'Magmo3a A', k: 'fqMA' }, { v: 'Magmo3a B', k: 'fqMB' }, { v: 'Magmo3a C', k: 'fqMC' }] },
+};
 
 const catOf = (it: Item): Cat => {
   const n = it.name.toLowerCase();
@@ -75,6 +83,11 @@ const T: Record<Lang, Record<string, string>> = {
     name: 'Full name', phone: 'Phone number',
     magmo3a: 'Magmo3a', chooseMag: 'Choose…', ash1: '3ashera 1', ash2: '3ashera 2',
     fare2: 'Fare2 (team name)', raht: 'Raht / Tale3a name',
+    fqFare2: 'Fare2 wahed or Fare2 etneen?', fqF1: 'Fare2 wahed', fqF2: 'Fare2 etneen',
+    fqAshBal: 'Ash or Bal?', fqAsh: 'Ash', fqBal: 'Bal',
+    fqBouqa: 'Bouqa 1, 2 or 3?', fqB1: 'Bouqa 1', fqB2: 'Bouqa 2', fqB3: 'Bouqa 3',
+    fqMag: 'Magmo3a A, B or C?', fqMA: 'Magmo3a A', fqMB: 'Magmo3a B', fqMC: 'Magmo3a C',
+    backHome: 'Back to store home',
     loading: 'Loading…', loadErr: 'Could not load the page. Please refresh.', closed: 'Orders are closed right now.', none: 'No items are open right now.',
     addedTag: 'added', payNow: 'Pay {p}% now', photos: 'photos', sizeChart: 'Size chart', chooseSize: 'Choose size / colour',
     add: '+ Add to my order', empty: 'Nothing added yet. Add an item above.', each: 'each',
@@ -87,7 +100,7 @@ const T: Record<Lang, Record<string, string>> = {
     send: 'Send my order', sending: 'Sending…', note: 'Your order counts only after we confirm your payment.',
     items1: 'item', itemsN: 'items',
     eName: 'Please type your name.', ePhone: 'Please type a valid phone number.',
-    eMag: 'Please choose your Magmo3a.', eFare2: 'Please choose your Fare2 (team).', eRaht: 'Please type your Raht / Tale3a name.',
+    eMag: 'Please choose your Magmo3a.', eFare2: 'Please choose your Fare2 (team).', eRaht: 'Please type your Raht / Tale3a name.', eExtra: 'Please answer the extra question.',
     eCart: 'Please add at least one item.', ePay: 'Please choose how you will pay: Cash or Instapay.', eCaptcha: 'Please complete the "I am human" check.',
     eGeneric: 'Something went wrong. Please try again.', eRate: 'Too many orders. Please try again later.', eItem: 'One of the items is not available anymore. Please refresh the page.',
     doneTitle: 'Order received', orderNo: 'Order number', next: 'Next step: pay by Instapay',
@@ -108,6 +121,11 @@ const T: Record<Lang, Record<string, string>> = {
     name: 'الاسم بالكامل', phone: 'رقم التليفون',
     magmo3a: 'المجموعة', chooseMag: 'اختار…', ash1: 'عشيرة 1', ash2: 'عشيرة 2',
     fare2: 'الفريق (اسم الفريق)', raht: 'اسم الرهط / الطليعة',
+    fqFare2: 'فريق واحد ولا فريق اتنين؟', fqF1: 'فريق واحد', fqF2: 'فريق اتنين',
+    fqAshBal: 'أش ولا بال؟', fqAsh: 'أش', fqBal: 'بال',
+    fqBouqa: 'باقة 1 ولا 2 ولا 3؟', fqB1: 'باقة ١', fqB2: 'باقة ٢', fqB3: 'باقة ٣',
+    fqMag: 'مجموعة A ولا B ولا C؟', fqMA: 'مجموعة A', fqMB: 'مجموعة B', fqMC: 'مجموعة C',
+    backHome: 'رجوع لصفحة المتجر',
     loading: 'جاري التحميل…', loadErr: 'مقدرناش نحمل الصفحة. حاول تعمل تحديث.', closed: 'الطلبات مقفولة حاليا.', none: 'مفيش منتجات متاحة حاليا.',
     addedTag: 'تمت الإضافة', payNow: 'ادفع {p}% دلوقتي', photos: 'صور', sizeChart: 'جدول المقاسات', chooseSize: 'اختار المقاس / اللون',
     add: '+ أضف لطلبي', empty: 'لسه مضفتش حاجة. أضف منتج من فوق.', each: 'للقطعة',
@@ -120,7 +138,7 @@ const T: Record<Lang, Record<string, string>> = {
     send: 'ابعت الطلب', sending: 'جاري الإرسال…', note: 'طلبك بيتحسب بس بعد ما نتأكد من الدفع.',
     items1: 'منتج', itemsN: 'منتجات',
     eName: 'اكتب اسمك من فضلك.', ePhone: 'اكتب رقم تليفون صحيح.',
-    eMag: 'اختار المجموعة.', eFare2: 'اختار الفريق.', eRaht: 'اكتب اسم الرهط / الطليعة.',
+    eMag: 'اختار المجموعة.', eFare2: 'اختار الفريق.', eRaht: 'اكتب اسم الرهط / الطليعة.', eExtra: 'جاوب على السؤال الإضافي.',
     eCart: 'اختار منتج واحد على الأقل.', ePay: 'اختار طريقة الدفع: كاش أو إنستاباي.', eCaptcha: 'أكمل خانة "أنا مش روبوت".',
     eGeneric: 'حصلت مشكلة. حاول تاني.', eRate: 'طلبات كتير. حاول تاني بعد شوية.', eItem: 'منتج من اللي اخترتهم مبقاش متاح. اعمل تحديث للصفحة.',
     doneTitle: 'تم استلام طلبك', orderNo: 'رقم الطلب', next: 'الخطوة الجاية: الدفع بإنستاباي',
@@ -154,6 +172,7 @@ const App: React.FC = () => {
   const [magmo3a, setMagmo3a] = useState('');
   const [fare2, setFare2] = useState('');
   const [raht, setRaht] = useState('');
+  const [extra, setExtra] = useState('');
   const [website, setWebsite] = useState(''); // honeypot
   const [pay, setPay] = useState<Pay | ''>('');
   const [busy, setBusy] = useState(false);
@@ -216,12 +235,13 @@ const App: React.FC = () => {
     if (!phoneCheck.ok) return setErr(t('ePhone'));
     if (!magmo3a) return setErr(t('eMag'));
     if (fare2.trim().length < 2) return setErr(t('eFare2'));
+    if (FOLLOWUP_BY_TROOP[fare2] && !extra) return setErr(t('eExtra'));
     if (raht.trim().length < 2) return setErr(t('eRaht'));
     if (cart.length === 0) return setErr(t('eCart'));
     if (!pay) return setErr(t('ePay'));
     if (captchaEnabled && !tokenRef.current) return setErr(t('eCaptcha'));
     // Backend team field accepts 2..60 chars; "fare2 - raht" is capped by the input maxLengths.
-    const team = `${fare2.trim()} - ${raht.trim()}`.slice(0, 60);
+    const team = `${fare2.trim()}${extra ? ` (${extra})` : ''} - ${raht.trim()}`.slice(0, 60);
     setBusy(true);
     const { ok, data } = await call({
       action: 'submit', name, phone: phoneCheck.value, ashira: magmo3a, team, website,
@@ -229,7 +249,7 @@ const App: React.FC = () => {
       items: cart.map((l) => ({ variant_id: l.variantId, quantity: l.qty })),
     });
     setBusy(false);
-    if (ok && data.ok) { window.scrollTo(0, 0); return setDone({ ...data, pay }); }
+    if (ok && data.ok) { window.scrollTo(0, 0); setCart([]); return setDone({ ...data, pay }); }
     setErr(t(ERR_KEYS[data.error] || 'eGeneric'));
     tokenRef.current = '';
     setCapKey((k) => k + 1);
@@ -264,13 +284,17 @@ const App: React.FC = () => {
   const box = 'st-input';
   const waText = encodeURIComponent(done ? `${name} - ${done.order_number}` : '');
 
+  const goHome = () => { setDone(null); setView('shop'); };
+
   const barVisible = !done && view === 'shop' && count > 0;
 
   return (
     <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className={'st-root' + (barVisible ? ' st-hasbar' : '')}>
       <header className="st-header">
-        <img src={logoUrl} alt="SPS" className="st-logo" />
-        <span className="st-brand">{t('brand')}</span>
+        <button type="button" className="st-brandbtn" onClick={goHome} aria-label={t('brand')}>
+          <img src={logoUrl} alt="SPS" className="st-logo" />
+          <span className="st-brand">{t('brand')}</span>
+        </button>
         <button type="button" className="st-cartpill" aria-label={t('cartLabel')} onClick={() => setView('cart')}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 7h12l1.5 13.5a1 1 0 0 1-1 1.1h-13a1 1 0 0 1-1-1.1L6 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
           <strong>{count}</strong>
@@ -312,6 +336,7 @@ const App: React.FC = () => {
             <a className="st-btn st-btn-green st-wa" href={`${WA_LINK}?text=${waText}`} target="_blank" rel="noreferrer">
               {t('wa')}
             </a>
+            <p><button type="button" className="st-btn st-btn-outline" onClick={goHome}>{t('backHome')}</button></p>
           </section>
         </main>
       ) : (
@@ -480,17 +505,27 @@ const App: React.FC = () => {
                     selectClassName="st-input st-phonesel" inputClassName={box} />
 
                   <label className="st-label">{t('magmo3a')}</label>
-                  <select className={box} value={magmo3a} onChange={(e) => { setMagmo3a(e.target.value); setFare2(''); }}>
+                  <select className={box} value={magmo3a} onChange={(e) => { setMagmo3a(e.target.value); setFare2(''); setExtra(''); }}>
                     <option value="">{t('chooseMag')}</option>
                     <option value="3ashera 1">{t('mag1')}</option>
                     <option value="3ashera 2">{t('mag2')}</option>
                   </select>
 
                   <label className="st-label">{t('fare2')}</label>
-                  <select className={box} value={fare2} onChange={(e) => setFare2(e.target.value)} disabled={!magmo3a}>
+                  <select className={box} value={fare2} onChange={(e) => { setFare2(e.target.value); setExtra(''); }} disabled={!magmo3a}>
                     <option value="">{t('chooseFare2')}</option>
                     {(TROOPS_BY_MAG[magmo3a] || []).map((tr) => <option key={tr.v} value={tr.v}>{t(tr.k)}</option>)}
                   </select>
+
+                  {FOLLOWUP_BY_TROOP[fare2] && (
+                    <>
+                      <label className="st-label">{t(FOLLOWUP_BY_TROOP[fare2].qk)}</label>
+                      <select className={box} value={extra} onChange={(e) => setExtra(e.target.value)}>
+                        <option value="">{t('chooseFare2')}</option>
+                        {FOLLOWUP_BY_TROOP[fare2].opts.map((o) => <option key={o.v} value={o.v}>{t(o.k)}</option>)}
+                      </select>
+                    </>
+                  )}
 
                   <label className="st-label">{t('raht')}</label>
                   <input className={box} value={raht} onChange={(e) => setRaht(e.target.value)} maxLength={24} />
