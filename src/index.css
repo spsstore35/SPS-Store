@@ -205,6 +205,12 @@ body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, san
 .st-footer-wa { color: var(--green); font-weight: 800; font-size: 15px; text-decoration: none; }
 .st-footer-wa:hover { text-decoration: underline; }
 .st-footer-tag { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+.st-social { display: flex; justify-content: center; gap: 16px; margin-top: 14px; }
+.st-social-btn { width: 42px; height: 42px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; }
+.st-social-btn:active { transform: scale(.93); }
+.st-social-fb { background: #1877f2; }
+.st-social-wa { background: #25d366; }
+.st-social-ig { background: #0f172a; }
 
 /* Photo modal */
 .st-modal {

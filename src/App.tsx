@@ -667,6 +667,17 @@ const App: React.FC = () => {
       <footer className="st-footer">
         <a className="st-footer-wa" href={WA_LINK} target="_blank" rel="noreferrer">WhatsApp: 01215556301</a>
         <p className="st-footer-tag">{t('footerTag')}</p>
+        <div className="st-social">
+          <a href="https://www.facebook.com/share/1K5bm2kDd9/" target="_blank" rel="noreferrer" aria-label="Facebook" className="st-social-btn st-social-fb">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.8h2.62l.39-3.04H13.5V8.22c0-.88.24-1.48 1.5-1.48h1.6V4.04c-.28-.04-1.23-.12-2.34-.12-2.31 0-3.9 1.41-3.9 4v2.24H7.73v3.04h2.63V21h3.14z"/></svg>
+          </a>
+          <a href={WA_LINK} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="st-social-btn st-social-wa">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.16-1.5A9.9 9.9 0 1 0 12.04 2zm0 1.8a8.1 8.1 0 1 1-4.13 15.06l-.3-.18-3.06.9.9-2.98-.2-.31a8.1 8.1 0 0 1 6.79-12.49zm-3.4 4.42c-.19 0-.5.07-.75.35-.26.28-1 .98-1 2.4 0 1.4 1.03 2.77 1.17 2.96.14.19 2 3.05 4.84 4.15 2.34.9 2.82.72 3.33.68.5-.05 1.63-.67 1.86-1.31.23-.64.23-1.19.16-1.31-.07-.12-.25-.19-.54-.33-.28-.14-1.63-.8-1.88-.9-.26-.09-.45-.14-.63.14-.19.28-.73.9-.89 1.09-.16.19-.33.21-.61.07a7.6 7.6 0 0 1-2.22-1.37 8.3 8.3 0 0 1-1.53-1.9c-.16-.28-.02-.43.12-.57.13-.13.28-.33.42-.5.14-.16.19-.28.28-.47.1-.19.05-.35-.02-.49-.07-.14-.61-1.52-.86-2.08-.22-.52-.45-.45-.63-.46-.16 0-.35-.02-.54-.02z"/></svg>
+          </a>
+          <a href="https://www.instagram.com/sps.scout/" target="_blank" rel="noreferrer" aria-label="Instagram" className="st-social-btn st-social-ig">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.8"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.3" cy="6.7" r="1.15" fill="currentColor" stroke="none"/></svg>
+          </a>
+        </div>
       </footer>
     </div>
   );
