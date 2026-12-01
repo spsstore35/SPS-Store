@@ -264,8 +264,10 @@ const App: React.FC = () => {
   const box = 'st-input';
   const waText = encodeURIComponent(done ? `${name} - ${done.order_number}` : '');
 
+  const barVisible = !done && view === 'shop' && count > 0;
+
   return (
-    <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="st-root">
+    <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className={'st-root' + (barVisible ? ' st-hasbar' : '')}>
       <header className="st-header">
         <img src={logoUrl} alt="SPS" className="st-logo" />
         <span className="st-brand">{t('brand')}</span>
@@ -394,16 +396,11 @@ const App: React.FC = () => {
                                 </button>
                               )}
                               {v && q > 0 && (
-                                <>
-                                  <div className="st-stepper st-item-stepper">
-                                    <button type="button" onClick={() => change(it, v, -1)}>−</button>
-                                    <span>{q}</span>
-                                    <button type="button" onClick={() => change(it, v, 1)}>+</button>
-                                  </div>
-                                  <button type="button" className="st-btn st-btn-green st-add" onClick={() => setView('cart')}>
-                                    {t('viewCart')}
-                                  </button>
-                                </>
+                                <div className="st-stepper st-item-stepper">
+                                  <button type="button" onClick={() => change(it, v, -1)}>−</button>
+                                  <span>{q}</span>
+                                  <button type="button" onClick={() => change(it, v, 1)}>+</button>
+                                </div>
                               )}
                             </>
                           )}
@@ -563,6 +560,13 @@ const App: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {barVisible && (
+        <button type="button" className="st-viewbar" onClick={() => setView('cart')}>
+          <span>{t('viewCart')} ({count})</span>
+          <strong>{total} {t('egp')}</strong>
+        </button>
       )}
 
       <footer className="st-footer">
