@@ -107,7 +107,7 @@ const T: Record<Lang, Record<string, string>> = {
     i1: 'Pay {a} by Instapay.', i2: 'Take a screenshot of the transfer.', i3: 'Send it on WhatsApp to {w} with your name and order number.',
     cashTitle: 'You chose to pay cash', cashDone: 'Please send your name and order number {n} on WhatsApp to {w} and we will arrange the cash payment with you.',
     countsAfter: 'Your order counts only after we check your payment.', countsAfterCash: 'Your order counts only after we receive your payment.',
-    wa: 'Open WhatsApp', close: 'Close', enlarge: 'Enlarge photo', lang: 'العربية', egp: 'EGP', photosOf: 'of',
+    wa: 'Open WhatsApp', close: 'Close', enlarge: 'Enlarge photo', lang: 'العربية', egp: 'EGP', photosOf: 'of', prevPhoto: 'Previous photo', nextPhoto: 'Next photo',
     catClothes: 'Clothes', catFoulards: 'Foulards', catAccessories: 'Accessories',
     viewOptions: 'View options', addCart: 'Add to cart', cartLabel: 'Cart', footerTag: 'The official SPS store. Pickup from the church.',
   },
@@ -145,7 +145,7 @@ const T: Record<Lang, Record<string, string>> = {
     i1: 'ادفع {a} بإنستاباي.', i2: 'خد صورة (سكرين شوت) للتحويل.', i3: 'ابعتها على واتساب على {w} مع اسمك ورقم الطلب.',
     cashTitle: 'اخترت الدفع كاش', cashDone: 'ابعت اسمك ورقم الطلب {n} على واتساب على {w} ونرتب معاك الدفع كاش.',
     countsAfter: 'طلبك بيتحسب بس بعد ما نتأكد من الدفع.', countsAfterCash: 'طلبك بيتحسب بس بعد ما نستلم الدفع.',
-    wa: 'افتح واتساب', close: 'إغلاق', enlarge: 'كبّر الصورة', lang: 'English', egp: 'جنيه', photosOf: 'من',
+    wa: 'افتح واتساب', close: 'إغلاق', enlarge: 'كبّر الصورة', lang: 'English', egp: 'جنيه', photosOf: 'من', prevPhoto: 'الصورة السابقة', nextPhoto: 'الصورة التالية',
     catClothes: 'ملابس', catFoulards: 'فولارات', catAccessories: 'إكسسوارات',
     viewOptions: 'عرض الخيارات', addCart: 'أضف إلى عربة التسوق', cartLabel: 'عربة التسوق', footerTag: 'المتجر الرسمي لكشافة بولس الرسول. الاستلام من الكنيسة.',
   },
@@ -583,14 +583,18 @@ const App: React.FC = () => {
       {photos && (
         <div className="st-modal" onClick={() => setPhotos(null)}>
           <div className="st-modal-box" onClick={(e) => e.stopPropagation()}>
-            <img src={photos.imgs[photos.idx]} alt="" className="st-modal-img" />
-            <div className="st-modal-bar">
+            <div className="st-modal-imgwrap">
+              <img src={photos.imgs[photos.idx]} alt="" className="st-modal-img" />
               {photos.imgs.length > 1 && (
-                <button type="button" className="st-btn st-btn-gold"
-                  onClick={() => setPhotos((p) => p && { ...p, idx: (p.idx + 1) % p.imgs.length })}>
-                  {photos.idx + 1} {t('photosOf')} {photos.imgs.length}
-                </button>
+                <>
+                  <button type="button" className="st-nav st-nav-prev" aria-label={t('prevPhoto')}
+                    onClick={() => setPhotos((p) => p && { ...p, idx: (p.idx - 1 + p.imgs.length) % p.imgs.length })}>&lsaquo;</button>
+                  <button type="button" className="st-nav st-nav-next" aria-label={t('nextPhoto')}
+                    onClick={() => setPhotos((p) => p && { ...p, idx: (p.idx + 1) % p.imgs.length })}>&rsaquo;</button>
+                </>
               )}
+            </div>
+            <div className="st-modal-bar">
               <button type="button" className="st-btn st-btn-green" onClick={() => setPhotos(null)}>{t('close')}</button>
             </div>
           </div>
