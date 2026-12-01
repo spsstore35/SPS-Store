@@ -64,7 +64,7 @@ const FOLLOWUP_BY_TROOP: Record<string, { qk: string; opts: { v: string; k: stri
 const catOf = (it: Item): Cat => {
   const n = it.name.toLowerCase();
   if (/فولار|foulard|folar|scarf/.test(n)) return 'foulards';
-  if (/تيشيرت|قميص|t-?shirt|shirt|hoodie|هودي|بلوفر|جاكيت|jacket/.test(n)) return 'clothes';
+  if (/تيشيرت|قميص|أميس|t-?shirt|shirt|chemise|amees|hoodie|هودي|بلوفر|جاكيت|jacket/.test(n)) return 'clothes';
   return 'accessories';
 };
 
