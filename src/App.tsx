@@ -49,8 +49,8 @@ type Cat = (typeof CATS)[number];
 const CAT_KEY: Record<Cat, string> = { clothes: 'catClothes', foulards: 'catFoulards', accessories: 'catAccessories' };
 // Antony (voice note, 1 Dec 2026): 3ashera 1 = Zahrat + Morshedat, 3ashera 2 = Ashbal + Kashafeen.
 const TROOPS_BY_MAG: Record<string, { v: string; k: string }[]> = {
-  '3ashera 1': [{ v: 'Zahrat', k: 'trZahrat' }, { v: 'Morshedat', k: 'trMorshedat' }],
-  '3ashera 2': [{ v: 'Ashbal', k: 'trAshbal' }, { v: 'Kashafeen', k: 'trKashafeen' }],
+  '3ashera 1': [{ v: 'Zahrat', k: 'trZahrat' }, { v: 'Morshedat', k: 'trMorshedat' }, { v: '3ashera 1', k: 'ash1' }],
+  '3ashera 2': [{ v: 'Ashbal', k: 'trAshbal' }, { v: 'Kashafeen', k: 'trKashafeen' }, { v: '3ashera 2', k: 'ash2' }],
 };
 
 const catOf = (it: Item): Cat => {
@@ -71,6 +71,7 @@ const T: Record<Lang, Record<string, string>> = {
     cartTitle: 'Your cart', checkoutTitle: 'Checkout', proceed: 'Proceed to checkout',
     back: 'Back to store', backCart: 'Back to cart', browse: 'Browse items', chooseFare2: 'Choose…',
     trZahrat: 'Zahrat', trMorshedat: 'Morshedat', trAshbal: 'Ashbal', trKashafeen: 'Kashafeen',
+    mag1: 'Magmo3a 1', mag2: 'Magmo3a 2',
     name: 'Full name', phone: 'Phone number',
     magmo3a: 'Magmo3a', chooseMag: 'Choose…', ash1: '3ashera 1', ash2: '3ashera 2',
     fare2: 'Fare2 (team name)', raht: 'Raht / Tale3a name',
@@ -103,6 +104,7 @@ const T: Record<Lang, Record<string, string>> = {
     cartTitle: 'عربة التسوق', checkoutTitle: 'إتمام الطلب', proceed: 'إتمام الطلب',
     back: 'رجوع للمتجر', backCart: 'رجوع للعربة', browse: 'اتفرج على المنتجات', chooseFare2: 'اختار…',
     trZahrat: 'زهرات', trMorshedat: 'مرشدات', trAshbal: 'أشبال', trKashafeen: 'كشافة',
+    mag1: 'مجموعة 1', mag2: 'مجموعة 2',
     name: 'الاسم بالكامل', phone: 'رقم التليفون',
     magmo3a: 'المجموعة', chooseMag: 'اختار…', ash1: 'عشيرة 1', ash2: 'عشيرة 2',
     fare2: 'الفريق (اسم الفريق)', raht: 'اسم الرهط / الطليعة',
@@ -478,8 +480,8 @@ const App: React.FC = () => {
                   <label className="st-label">{t('magmo3a')}</label>
                   <select className={box} value={magmo3a} onChange={(e) => { setMagmo3a(e.target.value); setFare2(''); }}>
                     <option value="">{t('chooseMag')}</option>
-                    <option value="3ashera 1">{t('ash1')}</option>
-                    <option value="3ashera 2">{t('ash2')}</option>
+                    <option value="3ashera 1">{t('mag1')}</option>
+                    <option value="3ashera 2">{t('mag2')}</option>
                   </select>
 
                   <label className="st-label">{t('fare2')}</label>
