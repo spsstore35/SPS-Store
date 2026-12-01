@@ -4,6 +4,7 @@ import { PhoneField } from './PhoneField';
 import { DEFAULT_PHONE_COUNTRY, validatePhone } from './phoneCountries';
 import coverUrl from './assets/cover.jpg';
 import logoUrl from './assets/logo.png';
+import teamUrl from './assets/team.jpg';
 
 const SUPABASE_URL =
   (import.meta as any).env?.VITE_SUPABASE_URL || 'https://tvlfxyfbyhotqgigurec.supabase.co';
@@ -88,6 +89,16 @@ const T: Record<Lang, Record<string, string>> = {
     fqBouqa: 'Bouqa 1, 2 or 3?', fqB1: 'Bouqa 1', fqB2: 'Bouqa 2', fqB3: 'Bouqa 3',
     fqMag: 'Magmo3a A, B or C?', fqMA: 'Magmo3a A', fqMB: 'Magmo3a B', fqMC: 'Magmo3a C',
     backHome: 'Back to store home',
+    menu: 'Menu', mHome: 'Home', mAbout: 'About Us', mCart: 'View cart',
+    aboutTitle: 'About Us',
+    aboutP1: 'Welcome to our SPS online store! We are proud to serve the SPS Scout Team of Saint Mary Church, providing clothing and accessories tailored to your needs. For 35 years, our store has been a trusted destination for everything related to the scout team, and now we are excited to bring our services online.',
+    aboutP2: 'Our goal is to make your ordering process as easy and convenient as possible. Through this website, you can browse our collection, view the items you are purchasing, and place your orders seamlessly, all from the comfort of your home.',
+    aboutP3: 'We are committed to delivering your orders quickly and ensuring we meet your needs with high-quality, essential products for the SPS Scout Team. This website is designed with you in mind, so you can focus on what matters most while we take care of the rest.',
+    aboutP4: 'Thank you for choosing us to be part of your journey for over three decades. We look forward to serving you online!',
+    storeTeam: 'Store Team', alwaysHere: 'ديما في خدمتكم',
+    helpTitle: 'Still need help?',
+    helpText: 'If you have any questions about your order, encounter an issue, or need assistance, please reach out to us on WhatsApp. Tap the button below to contact us directly. Pickup is from the church.',
+    contactUs: 'Contact Us',
     loading: 'Loading…', loadErr: 'Could not load the page. Please refresh.', closed: 'Orders are closed right now.', none: 'No items are open right now.',
     addedTag: 'added', payNow: 'Pay {p}% now', photos: 'photos', sizeChart: 'Size chart', chooseSize: 'Choose size / colour',
     add: '+ Add to my order', empty: 'Nothing added yet. Add an item above.', each: 'each',
@@ -126,6 +137,16 @@ const T: Record<Lang, Record<string, string>> = {
     fqBouqa: 'باقة 1 ولا 2 ولا 3؟', fqB1: 'باقة ١', fqB2: 'باقة ٢', fqB3: 'باقة ٣',
     fqMag: 'مجموعة A ولا B ولا C؟', fqMA: 'مجموعة A', fqMB: 'مجموعة B', fqMC: 'مجموعة C',
     backHome: 'رجوع لصفحة المتجر',
+    menu: 'القائمة', mHome: 'الرئيسية', mAbout: 'من نحن', mCart: 'عرض السلة',
+    aboutTitle: 'من نحن',
+    aboutP1: 'أهلاً بيكم في متجر SPS أونلاين! احنا فخورين إننا بنخدم فريق كشافة SPS التابع لكنيسة السيدة العذراء مريم، وبنوفر ليكم الملابس والإكسسوارات المناسبة لاحتياجاتكم. من 35 سنة ومتجرنا هو المكان الموثوق لكل ما يخص الفريق الكشفي، ودلوقتي مبسوطين إننا بنقدم خدماتنا أونلاين.',
+    aboutP2: 'هدفنا إننا نخلي طلبك أسهل وأسرع حاجة ممكنة. من خلال الموقع ده تقدر تتفرج على المنتجات، وتشوف تفاصيل كل حاجة، وتعمل طلبك بكل سهولة وأنت في بيتك.',
+    aboutP3: 'احنا ملتزمين إننا نوصل طلباتكم بسرعة وبأعلى جودة من المنتجات الأساسية لفريق كشافة SPS. الموقع ده معمول ليكم، عشان تركزوا على الأهم واحنا نهتم بالباقي.',
+    aboutP4: 'شكراً إنكم اخترتمونا نكون جزء من رحلتكم على مدار أكتر من 30 سنة. مستنيين نخدمكم أونلاين!',
+    storeTeam: 'فريق المتجر', alwaysHere: 'ديما في خدمتكم',
+    helpTitle: 'لسه محتاج مساعدة؟',
+    helpText: 'لو عندك أي سؤال عن طلبك، أو واجهتك مشكلة، أو محتاج مساعدة، كلمنا على واتساب. دوس على الزرار تحت عشان تكلمنا مباشرة. الاستلام من الكنيسة.',
+    contactUs: 'كلمنا',
     loading: 'جاري التحميل…', loadErr: 'مقدرناش نحمل الصفحة. حاول تعمل تحديث.', closed: 'الطلبات مقفولة حاليا.', none: 'مفيش منتجات متاحة حاليا.',
     addedTag: 'تمت الإضافة', payNow: 'ادفع {p}% دلوقتي', photos: 'صور', sizeChart: 'جدول المقاسات', chooseSize: 'اختار المقاس / اللون',
     add: '+ أضف لطلبي', empty: 'لسه مضفتش حاجة. أضف منتج من فوق.', each: 'للقطعة',
@@ -184,16 +205,19 @@ const App: React.FC = () => {
   const instaNumRef = useRef<HTMLInputElement | null>(null);
   const [photos, setPhotos] = useState<{ imgs: string[]; idx: number } | null>(null);
   const [optOpen, setOptOpen] = useState<Record<string, boolean>>({});
-  const [view, setViewRaw] = useState<'shop' | 'cart' | 'checkout'>(
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [view, setViewRaw] = useState<'shop' | 'cart' | 'checkout' | 'about'>(
     () => (typeof location !== 'undefined' && location.hash === '#checkout' ? 'checkout'
-      : typeof location !== 'undefined' && location.hash === '#cart' ? 'cart' : 'shop'));
-  const setView = (v: 'shop' | 'cart' | 'checkout') => {
+      : typeof location !== 'undefined' && location.hash === '#cart' ? 'cart'
+      : typeof location !== 'undefined' && location.hash === '#about' ? 'about' : 'shop'));
+  const setView = (v: 'shop' | 'cart' | 'checkout' | 'about') => {
     setViewRaw(v);
+    setMenuOpen(false);
     if (typeof history !== 'undefined') history.replaceState(null, '', v === 'shop' ? location.pathname : `#${v}`);
     window.scrollTo(0, 0);
   };
   useEffect(() => {
-    const f = () => setViewRaw(location.hash === '#checkout' ? 'checkout' : location.hash === '#cart' ? 'cart' : 'shop');
+    const f = () => setViewRaw(location.hash === '#checkout' ? 'checkout' : location.hash === '#cart' ? 'cart' : location.hash === '#about' ? 'about' : 'shop');
     window.addEventListener('hashchange', f);
     return () => window.removeEventListener('hashchange', f);
   }, []);
@@ -291,6 +315,18 @@ const App: React.FC = () => {
   return (
     <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className={'st-root' + (barVisible ? ' st-hasbar' : '')}>
       <header className="st-header">
+        <div className="st-menuwrap">
+          <button type="button" className="st-menu" aria-label={t('menu')} onClick={() => setMenuOpen((o) => !o)}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          {menuOpen && (
+            <div className="st-menu-panel" role="menu">
+              <button type="button" role="menuitem" onClick={() => setView('shop')}>{t('mHome')}</button>
+              <button type="button" role="menuitem" onClick={() => setView('about')}>{t('mAbout')}</button>
+              <button type="button" role="menuitem" onClick={() => setView('cart')}>{t('mCart')}</button>
+            </div>
+          )}
+        </div>
         <button type="button" className="st-brandbtn" onClick={goHome} aria-label={t('brand')}>
           <img src={logoUrl} alt="SPS" className="st-logo" />
           <span className="st-brand">{t('brand')}</span>
@@ -341,6 +377,26 @@ const App: React.FC = () => {
         </main>
       ) : (
         <>
+          {view === 'about' && (
+            <main className="st-main">
+              <h1 className="st-h1 st-about-title">{t('aboutTitle')}</h1>
+              <section className="st-card st-about-card">
+                <p>{t('aboutP1')}</p>
+                <p>{t('aboutP2')}</p>
+                <p>{t('aboutP3')}</p>
+                <p>{t('aboutP4')}</p>
+              </section>
+              <img src={teamUrl} alt={t('storeTeam')} className="st-team-img" />
+              <h2 className="st-h2 st-team-title">{t('storeTeam')}</h2>
+              <p className="st-team-line" dir="rtl">{t('alwaysHere')}</p>
+              <section className="st-help">
+                <h2 className="st-help-title">{t('helpTitle')}</h2>
+                <p className="st-help-text">{t('helpText')}</p>
+                <a className="st-btn st-btn-green st-contact" href={WA_LINK} target="_blank" rel="noreferrer">{t('contactUs')}</a>
+              </section>
+            </main>
+          )}
+
           {view === 'shop' && (
           <>
           <section className="st-hero">
