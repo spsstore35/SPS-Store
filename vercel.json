@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/website/assets/:path*", "destination": "/assets/:path*" },
+    { "source": "/website/flags/:path*", "destination": "/flags/:path*" },
+    { "source": "/website/sps-logo.png", "destination": "/sps-logo.png" },
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/website", "destination": "/index.html" },
+    { "source": "/website/:path*", "destination": "/index.html" }
+  ]
+}

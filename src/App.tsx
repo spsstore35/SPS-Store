@@ -1,0 +1,460 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Captcha, captchaEnabled } from './captcha';
+import { PhoneField } from './PhoneField';
+import { DEFAULT_PHONE_COUNTRY, validatePhone } from './phoneCountries';
+import coverUrl from './assets/cover.jpg';
+import logoUrl from './assets/logo.png';
+
+const SUPABASE_URL =
+  (import.meta as any).env?.VITE_SUPABASE_URL || 'https://tvlfxyfbyhotqgigurec.supabase.co';
+const ANON = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR2bGZ4eWZieWhvdHFnaWd1cmVjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI5NTg3MjAsImV4cCI6MjEwODUzNDcyMH0.st0wVPcahaEhl1pA0MslvyduQZSo9Bu_rMWboG1LGJo';
+const ENDPOINT = (import.meta as any).env?.VITE_ORDER_ENDPOINT || `${SUPABASE_URL}/functions/v1/public-order`;
+const WHATSAPP = '+201215556301';
+const WA_LINK = 'https://wa.me/201215556301';
+const INSTAPAY_NUMBER = '01222454559';
+const INSTAPAY_NAME = 'Evon Michel';
+
+const fmt = (str: string, v: Record<string, string | number>) =>
+  str.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
+
+interface Variant { id: string; size: string; color: string; hex: string }
+interface Item {
+  id: string; name: string; price: number; images: string[]; description: string | null;
+  required_pct: number; size_chart: string | null; variants: Variant[];
+}
+interface CartLine { variantId: string; item: Item; variant: Variant; qty: number }
+type Pay = 'cash' | 'instapay';
+type Lang = 'en' | 'ar';
+
+async function call(body: unknown): Promise<any> {
+  const res = await fetch(ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: `Bearer ${ANON}` },
+    body: JSON.stringify(body),
+  });
+  let data: any = {};
+  try { data = await res.json(); } catch (_) { /* ignore */ }
+  return { ok: res.ok, data };
+}
+
+const imagesOf = (v: unknown): string[] => {
+  if (typeof v !== 'string' || !v) return [];
+  if (v.trim().startsWith('[')) {
+    try { const a = JSON.parse(v); return Array.isArray(a) ? a.filter((x) => typeof x === 'string') : []; } catch (_) { return []; }
+  }
+  return [v];
+};
+const vLabel = (v: Variant) =>
+  [v.size && v.size !== 'One Size' ? v.size : '', v.color && v.color !== 'Standard' ? v.color : '']
+    .filter(Boolean).join(' · ') || 'Standard';
+
+const T: Record<Lang, Record<string, string>> = {
+  en: {
+    brand: 'SPS Store', sub: 'The official SPS scout store. Order here and pick up from the church. No account needed.',
+    itemsTitle: 'Items for sale', yourOrder: 'Your order', yourDetails: 'Your details', review: 'Review and send',
+    name: 'Full name', phone: 'Phone number',
+    magmo3a: 'Magmo3a', chooseMag: 'Choose…', ash1: '3ashera 1', ash2: '3ashera 2',
+    fare2: 'Fare2 (team name)', raht: 'Raht / Tale3a name',
+    loading: 'Loading…', loadErr: 'Could not load the page. Please refresh.', closed: 'Orders are closed right now.', none: 'No items are open right now.',
+    addedTag: 'added', payNow: 'Pay {p}% now', photos: 'photos', sizeChart: 'Size chart', chooseSize: 'Choose size / colour',
+    add: '+ Add to my order', empty: 'Nothing added yet. Add an item above.', each: 'each',
+    total: 'Total', toPay: 'To pay now', howPay: 'How will you pay?', cash: 'Cash', instapay: 'Instapay',
+    instaNum: 'Instapay number', instaName: 'Account name', instaCopy: 'Copy', instaCopied: 'Copied',
+    instaTitle: 'Pay by Instapay',
+    instaText: 'After you send the order, pay {a} by Instapay, then send the transfer screenshot on WhatsApp to {w} with your name and order number.',
+    cashText: 'You will pay cash. After you send the order, message us on WhatsApp {w} to arrange it.',
+    pickup: 'Pickup: you collect your order yourself from the church. No delivery address needed.',
+    send: 'Send my order', sending: 'Sending…', note: 'Your order counts only after we confirm your payment.',
+    items1: 'item', itemsN: 'items',
+    eName: 'Please type your name.', ePhone: 'Please type a valid phone number.',
+    eMag: 'Please choose your Magmo3a.', eFare2: 'Please type your Fare2 (team) name.', eRaht: 'Please type your Raht / Tale3a name.',
+    eCart: 'Please add at least one item.', ePay: 'Please choose how you will pay: Cash or Instapay.', eCaptcha: 'Please complete the "I am human" check.',
+    eGeneric: 'Something went wrong. Please try again.', eRate: 'Too many orders. Please try again later.', eItem: 'One of the items is not available anymore. Please refresh the page.',
+    doneTitle: 'Order received', orderNo: 'Order number', next: 'Next step: pay by Instapay',
+    i1: 'Pay {a} by Instapay.', i2: 'Take a screenshot of the transfer.', i3: 'Send it on WhatsApp to {w} with your name and order number.',
+    cashTitle: 'You chose to pay cash', cashDone: 'Please send your name and order number {n} on WhatsApp to {w} and we will arrange the cash payment with you.',
+    countsAfter: 'Your order counts only after we check your payment.', countsAfterCash: 'Your order counts only after we receive your payment.',
+    wa: 'Open WhatsApp', close: 'Close', enlarge: 'Enlarge photo', lang: 'العربية', egp: 'EGP', photosOf: 'of',
+  },
+  ar: {
+    brand: 'متجر SPS', sub: 'المتجر الرسمي لمخازن SPS. اطلب من هنا واستلم من الكنيسة. من غير تسجيل.',
+    itemsTitle: 'المنتجات المتاحة', yourOrder: 'طلبك', yourDetails: 'بياناتك', review: 'راجع وابعت الطلب',
+    name: 'الاسم بالكامل', phone: 'رقم التليفون',
+    magmo3a: 'المجموعة', chooseMag: 'اختار…', ash1: 'عشيرة 1', ash2: 'عشيرة 2',
+    fare2: 'الفريق (اسم الفريق)', raht: 'اسم الرهط / الطليعة',
+    loading: 'جاري التحميل…', loadErr: 'مقدرناش نحمل الصفحة. حاول تعمل تحديث.', closed: 'الطلبات مقفولة حاليا.', none: 'مفيش منتجات متاحة حاليا.',
+    addedTag: 'تمت الإضافة', payNow: 'ادفع {p}% دلوقتي', photos: 'صور', sizeChart: 'جدول المقاسات', chooseSize: 'اختار المقاس / اللون',
+    add: '+ أضف لطلبي', empty: 'لسه مضفتش حاجة. أضف منتج من فوق.', each: 'للقطعة',
+    total: 'الإجمالي', toPay: 'المطلوب دفعه دلوقتي', howPay: 'هتدفع إزاي؟', cash: 'كاش', instapay: 'إنستاباي',
+    instaNum: 'رقم إنستاباي', instaName: 'اسم الحساب', instaCopy: 'نسخ', instaCopied: 'تم النسخ',
+    instaTitle: 'الدفع بإنستاباي',
+    instaText: 'بعد ما تبعت الطلب، ادفع {a} بإنستاباي، وبعدين ابعت صورة التحويل على واتساب على {w} مع اسمك ورقم الطلب.',
+    cashText: 'هتدفع كاش. بعد ما تبعت الطلب، كلمنا على واتساب {w} عشان نرتب معاك.',
+    pickup: 'الاستلام: هتستلم طلبك بنفسك من الكنيسة. مفيش عنوان مطلوب.',
+    send: 'ابعت الطلب', sending: 'جاري الإرسال…', note: 'طلبك بيتحسب بس بعد ما نتأكد من الدفع.',
+    items1: 'منتج', itemsN: 'منتجات',
+    eName: 'اكتب اسمك من فضلك.', ePhone: 'اكتب رقم تليفون صحيح.',
+    eMag: 'اختار المجموعة.', eFare2: 'اكتب اسم الفريق.', eRaht: 'اكتب اسم الرهط / الطليعة.',
+    eCart: 'اختار منتج واحد على الأقل.', ePay: 'اختار طريقة الدفع: كاش أو إنستاباي.', eCaptcha: 'أكمل خانة "أنا مش روبوت".',
+    eGeneric: 'حصلت مشكلة. حاول تاني.', eRate: 'طلبات كتير. حاول تاني بعد شوية.', eItem: 'منتج من اللي اخترتهم مبقاش متاح. اعمل تحديث للصفحة.',
+    doneTitle: 'تم استلام طلبك', orderNo: 'رقم الطلب', next: 'الخطوة الجاية: الدفع بإنستاباي',
+    i1: 'ادفع {a} بإنستاباي.', i2: 'خد صورة (سكرين شوت) للتحويل.', i3: 'ابعتها على واتساب على {w} مع اسمك ورقم الطلب.',
+    cashTitle: 'اخترت الدفع كاش', cashDone: 'ابعت اسمك ورقم الطلب {n} على واتساب على {w} ونرتب معاك الدفع كاش.',
+    countsAfter: 'طلبك بيتحسب بس بعد ما نتأكد من الدفع.', countsAfterCash: 'طلبك بيتحسب بس بعد ما نستلم الدفع.',
+    wa: 'افتح واتساب', close: 'إغلاق', enlarge: 'كبّر الصورة', lang: 'English', egp: 'جنيه', photosOf: 'من',
+  },
+};
+
+const ERR_KEYS: Record<string, string> = {
+  closed: 'closed', rate: 'eRate', captcha: 'eCaptcha', bad_name: 'eName', bad_phone: 'ePhone',
+  bad_ashira: 'eMag', bad_team: 'eRaht', bad_payment: 'ePay', bad_items: 'eCart', bad_item: 'eItem',
+};
+
+const App: React.FC = () => {
+  const [lang, setLang] = useState<Lang>('en');
+  const t = (k: string, v?: Record<string, string | number>) => fmt(T[lang][k] || k, v || {});
+
+  const [loading, setLoading] = useState(true);
+  const [loadErr, setLoadErr] = useState(false);
+  const [open, setOpen] = useState(true);
+  const [items, setItems] = useState<Item[]>([]);
+  const [cart, setCart] = useState<CartLine[]>([]);
+  const [pick, setPick] = useState<Record<string, string>>({});
+  const [name, setName] = useState('');
+  const [phoneCountry, setPhoneCountry] = useState(DEFAULT_PHONE_COUNTRY);
+  const [phone, setPhone] = useState('');
+  const [magmo3a, setMagmo3a] = useState('');
+  const [fare2, setFare2] = useState('');
+  const [raht, setRaht] = useState('');
+  const [website, setWebsite] = useState(''); // honeypot
+  const [pay, setPay] = useState<Pay | ''>('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [done, setDone] = useState<{ order_number: string; total: number; required: number; pay: Pay } | null>(null);
+  const [capKey, setCapKey] = useState(0);
+  const tokenRef = useRef('');
+  const [copied, setCopied] = useState(false);
+  const instaNumRef = useRef<HTMLInputElement | null>(null);
+  const [photos, setPhotos] = useState<{ imgs: string[]; idx: number } | null>(null);
+
+  useEffect(() => {
+    call({ action: 'list' }).then(({ ok, data }) => {
+      setLoading(false);
+      if (!ok) return setLoadErr(true);
+      setOpen(Boolean(data.open));
+      setItems((data.items || []).map((i: any) => ({ ...i, images: imagesOf(i.image) })));
+    });
+  }, []);
+
+  const total = useMemo(() => cart.reduce((a, l) => a + l.item.price * l.qty, 0), [cart]);
+  const required = useMemo(() => cart.reduce((a, l) => a + (l.item.price * l.qty * l.item.required_pct) / 100, 0), [cart]);
+  const count = cart.reduce((a, l) => a + l.qty, 0);
+  const chosenVariant = (it: Item) =>
+    it.variants.find((v) => v.id === (pick[it.id] || (it.variants.length === 1 ? it.variants[0].id : '')));
+  const qtyOf = (vid: string) => cart.find((l) => l.variantId === vid)?.qty || 0;
+
+  const change = (it: Item, v: Variant, d: number) =>
+    setCart((c) => {
+      const ex = c.find((l) => l.variantId === v.id);
+      if (!ex) return d > 0 ? [...c, { variantId: v.id, item: it, variant: v, qty: 1 }] : c;
+      const q = Math.min(10, ex.qty + d);
+      return q <= 0 ? c.filter((l) => l.variantId !== v.id) : c.map((l) => (l.variantId === v.id ? { ...l, qty: q } : l));
+    });
+
+  const submit = async () => {
+    setErr('');
+    if (name.trim().length < 2) return setErr(t('eName'));
+    const phoneCheck = validatePhone(phoneCountry, phone);
+    if (!phoneCheck.ok) return setErr(t('ePhone'));
+    if (!magmo3a) return setErr(t('eMag'));
+    if (fare2.trim().length < 2) return setErr(t('eFare2'));
+    if (raht.trim().length < 2) return setErr(t('eRaht'));
+    if (cart.length === 0) return setErr(t('eCart'));
+    if (!pay) return setErr(t('ePay'));
+    if (captchaEnabled && !tokenRef.current) return setErr(t('eCaptcha'));
+    // Backend team field accepts 2..60 chars; "fare2 - raht" is capped by the input maxLengths.
+    const team = `${fare2.trim()} - ${raht.trim()}`.slice(0, 60);
+    setBusy(true);
+    const { ok, data } = await call({
+      action: 'submit', name, phone: phoneCheck.value, ashira: magmo3a, team, website,
+      payment: pay, captchaToken: tokenRef.current,
+      items: cart.map((l) => ({ variant_id: l.variantId, quantity: l.qty })),
+    });
+    setBusy(false);
+    if (ok && data.ok) { window.scrollTo(0, 0); return setDone({ ...data, pay }); }
+    setErr(t(ERR_KEYS[data.error] || 'eGeneric'));
+    tokenRef.current = '';
+    setCapKey((k) => k + 1);
+  };
+
+  // Same proven copy logic as the /order page: select the VISIBLE readonly number and copy
+  // that selection synchronously inside the tap (iOS Safari refuses copies from hidden
+  // elements and drops activation across awaits). Clipboard API as fallback. On total
+  // failure: no false "Copied", the number stays selected for the phone's own Copy menu.
+  const copyInstapay = () => {
+    const el = instaNumRef.current;
+    let ok = false;
+    if (el) {
+      el.focus({ preventScroll: true });
+      el.select();
+      el.setSelectionRange(0, el.value.length);
+      try { ok = document.execCommand('copy'); } catch (_) { /* try the Clipboard API */ }
+    }
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+      return;
+    }
+    try {
+      navigator.clipboard?.writeText(INSTAPAY_NUMBER).then(
+        () => { setCopied(true); setTimeout(() => setCopied(false), 2000); },
+        () => { /* leave the number selected */ },
+      );
+    } catch (_) { /* leave the number selected */ }
+  };
+
+  const box = 'st-input';
+  const waText = encodeURIComponent(done ? `${name} - ${done.order_number}` : '');
+
+  return (
+    <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="st-root">
+      <header className="st-header">
+        <img src={logoUrl} alt="SPS" className="st-logo" />
+        <span className="st-brand">{t('brand')}</span>
+        <button type="button" className="st-lang" onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}>{t('lang')}</button>
+      </header>
+
+      {done ? (
+        <main className="st-main">
+          <section className="st-card st-done">
+            <h1 className="st-h1">{t('doneTitle')}</h1>
+            <p className="st-orderno">{t('orderNo')}: <strong>{done.order_number}</strong></p>
+            {done.pay === 'instapay' ? (
+              <>
+                <h2 className="st-h2">{t('next')}</h2>
+                <ol className="st-steps">
+                  <li>{t('i1', { a: `${done.required} ${t('egp')}` })}</li>
+                  <li>{t('i2')}</li>
+                  <li>{t('i3', { w: WHATSAPP })}</li>
+                </ol>
+                <label className="st-label">{t('instaNum')}</label>
+                <div className="st-copyrow">
+                  <input ref={instaNumRef} readOnly value={INSTAPAY_NUMBER} className="st-input st-instainput" />
+                  <button type="button" className="st-btn st-btn-gold" onClick={copyInstapay}>
+                    {copied ? t('instaCopied') : t('instaCopy')}
+                  </button>
+                </div>
+                <p className="st-muted">{t('instaName')}: {INSTAPAY_NAME}</p>
+                <p className="st-muted">{t('countsAfter')}</p>
+              </>
+            ) : (
+              <>
+                <h2 className="st-h2">{t('cashTitle')}</h2>
+                <p>{t('cashDone', { n: done.order_number, w: WHATSAPP })}</p>
+                <p className="st-muted">{t('countsAfterCash')}</p>
+              </>
+            )}
+            <p className="st-pickup">{t('pickup')}</p>
+            <a className="st-btn st-btn-olive st-wa" href={`${WA_LINK}?text=${waText}`} target="_blank" rel="noreferrer">
+              {t('wa')}
+            </a>
+          </section>
+        </main>
+      ) : (
+        <>
+          <section className="st-hero">
+            <img src={coverUrl} alt="SPS" className="st-hero-img" />
+            <div className="st-hero-overlay">
+              <h1 className="st-hero-title">{t('brand')}</h1>
+              <p className="st-hero-sub">{t('sub')}</p>
+            </div>
+          </section>
+
+          <main className="st-main">
+            {loading ? (
+              <p className="st-muted">{t('loading')}</p>
+            ) : loadErr ? (
+              <p className="st-err">{t('loadErr')}</p>
+            ) : !open ? (
+              <p className="st-muted">{t('closed')}</p>
+            ) : items.length === 0 ? (
+              <p className="st-muted">{t('none')}</p>
+            ) : (
+              <>
+                <h2 className="st-h2 st-sect">{t('itemsTitle')}</h2>
+                <div className="st-grid">
+                  {items.map((it) => {
+                    const v = chosenVariant(it);
+                    const q = v ? qtyOf(v.id) : 0;
+                    return (
+                      <div key={it.id} className="st-card st-item">
+                        {it.images.length > 0 && (
+                          <button type="button" className="st-item-imgbtn" aria-label={t('enlarge')}
+                            onClick={() => setPhotos({ imgs: it.images, idx: 0 })}>
+                            <img src={it.images[0]} alt={it.name} className="st-item-img" loading="lazy" />
+                            {it.images.length > 1 && <span className="st-item-photos">{it.images.length} {t('photos')}</span>}
+                          </button>
+                        )}
+                        <div className="st-item-body">
+                          <div className="st-item-name">{it.name}</div>
+                          <div className="st-item-price">
+                            {it.price} {t('egp')}
+                            {it.required_pct < 100 && <span className="st-badge">{t('payNow', { p: it.required_pct })}</span>}
+                          </div>
+                          {it.variants.length > 1 && (
+                            <div className="st-chips">
+                              {it.variants.map((vv) => (
+                                <button key={vv.id} type="button"
+                                  className={'st-chip' + (v?.id === vv.id ? ' st-chip-on' : '')}
+                                  onClick={() => setPick((p) => ({ ...p, [it.id]: vv.id }))}>
+                                  {vLabel(vv)}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                          {it.size_chart && (
+                            <a className="st-link" href={it.size_chart} target="_blank" rel="noreferrer">{t('sizeChart')}</a>
+                          )}
+                          {v && q === 0 && (
+                            <button type="button" className="st-btn st-btn-olive st-add" onClick={() => change(it, v, 1)}>
+                              {t('add')}
+                            </button>
+                          )}
+                          {v && q > 0 && (
+                            <div className="st-stepper">
+                              <button type="button" onClick={() => change(it, v, -1)}>−</button>
+                              <span>{q} {t('addedTag')}</span>
+                              <button type="button" onClick={() => change(it, v, 1)}>+</button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <h2 className="st-h2 st-sect">{t('yourOrder')}</h2>
+                <section className="st-card">
+                  {cart.length === 0 ? (
+                    <p className="st-muted">{t('empty')}</p>
+                  ) : (
+                    <>
+                      {cart.map((l) => (
+                        <div key={l.variantId} className="st-line">
+                          <div className="st-line-name">
+                            {l.item.name} <span className="st-muted">({vLabel(l.variant)})</span>
+                          </div>
+                          <div className="st-stepper">
+                            <button type="button" onClick={() => change(l.item, l.variant, -1)}>−</button>
+                            <span>{l.qty}</span>
+                            <button type="button" onClick={() => change(l.item, l.variant, 1)}>+</button>
+                          </div>
+                          <div className="st-line-price">{l.item.price * l.qty} {t('egp')}</div>
+                        </div>
+                      ))}
+                      <div className="st-total">
+                        <span>{t('total')}</span>
+                        <strong>{total} {t('egp')}</strong>
+                      </div>
+                      {required !== total && (
+                        <div className="st-total st-total-pay">
+                          <span>{t('toPay')}</span>
+                          <strong>{required} {t('egp')}</strong>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </section>
+
+                <h2 className="st-h2 st-sect">{t('yourDetails')}</h2>
+                <section className="st-card st-form">
+                  <label className="st-label">{t('name')}</label>
+                  <input className={box} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+
+                  <label className="st-label">{t('phone')}</label>
+                  <PhoneField country={phoneCountry} national={phone}
+                    onChange={(c, n) => { setPhoneCountry(c); setPhone(n); }}
+                    selectClassName="st-input st-phonesel" inputClassName={box} />
+
+                  <label className="st-label">{t('magmo3a')}</label>
+                  <select className={box} value={magmo3a} onChange={(e) => setMagmo3a(e.target.value)}>
+                    <option value="">{t('chooseMag')}</option>
+                    <option value="3ashera 1">{t('ash1')}</option>
+                    <option value="3ashera 2">{t('ash2')}</option>
+                  </select>
+
+                  <label className="st-label">{t('fare2')}</label>
+                  <input className={box} value={fare2} onChange={(e) => setFare2(e.target.value)} maxLength={24} />
+
+                  <label className="st-label">{t('raht')}</label>
+                  <input className={box} value={raht} onChange={(e) => setRaht(e.target.value)} maxLength={24} />
+
+                  <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                    style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} name="website" />
+
+                  <label className="st-label">{t('howPay')}</label>
+                  <div className="st-payrow">
+                    <button type="button" className={'st-pay' + (pay === 'cash' ? ' st-pay-on' : '')} onClick={() => setPay('cash')}>
+                      {t('cash')}
+                    </button>
+                    <button type="button" className={'st-pay' + (pay === 'instapay' ? ' st-pay-on' : '')} onClick={() => setPay('instapay')}>
+                      {t('instapay')}
+                    </button>
+                  </div>
+                </section>
+
+                <h2 className="st-h2 st-sect">{t('review')}</h2>
+                <section className="st-card">
+                  <p>{count} {count === 1 ? t('items1') : t('itemsN')} — {t('total')}: <strong>{total} {t('egp')}</strong>
+                    {required !== total && <> — {t('toPay')}: <strong>{required} {t('egp')}</strong></>}
+                  </p>
+                  {pay === 'instapay' && (
+                    <div className="st-instabox">
+                        <p>{t('instaText', { a: `${required} ${t('egp')}`, w: WHATSAPP })}</p>
+                      <label className="st-label">{t('instaNum')}</label>
+                      <div className="st-copyrow">
+                        <input ref={instaNumRef} readOnly value={INSTAPAY_NUMBER} className="st-input st-instainput" />
+                        <button type="button" className="st-btn st-btn-gold" onClick={copyInstapay}>
+                          {copied ? t('instaCopied') : t('instaCopy')}
+                        </button>
+                      </div>
+                      <p className="st-muted">{t('instaName')}: {INSTAPAY_NAME}</p>
+                    </div>
+                  )}
+                  {pay === 'cash' && <p>{t('cashText', { w: WHATSAPP })}</p>}
+                  <p className="st-pickup">{t('pickup')}</p>
+                  <p className="st-muted">{t('note')}</p>
+                  <Captcha onToken={(tok) => { tokenRef.current = tok; }} resetKey={capKey} />
+                  {err && <p className="st-err">{err}</p>}
+                  <button type="button" className="st-btn st-btn-olive st-send" disabled={busy} onClick={submit}>
+                    {busy ? t('sending') : t('send')}
+                  </button>
+                </section>
+              </>
+            )}
+          </main>
+        </>
+      )}
+
+      {photos && (
+        <div className="st-modal" onClick={() => setPhotos(null)}>
+          <div className="st-modal-box" onClick={(e) => e.stopPropagation()}>
+            <img src={photos.imgs[photos.idx]} alt="" className="st-modal-img" />
+            <div className="st-modal-bar">
+              {photos.imgs.length > 1 && (
+                <button type="button" className="st-btn st-btn-gold"
+                  onClick={() => setPhotos((p) => p && { ...p, idx: (p.idx + 1) % p.imgs.length })}>
+                  {photos.idx + 1} {t('photosOf')} {photos.imgs.length}
+                </button>
+              )}
+              <button type="button" className="st-btn st-btn-olive" onClick={() => setPhotos(null)}>{t('close')}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default App;
