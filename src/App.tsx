@@ -71,7 +71,7 @@ const T: Record<Lang, Record<string, string>> = {
     cartTitle: 'Your cart', checkoutTitle: 'Checkout', proceed: 'Proceed to checkout',
     back: 'Back to store', backCart: 'Back to cart', browse: 'Browse items', chooseFare2: 'Choose…',
     trZahrat: 'Zahrat', trMorshedat: 'Morshedat', trAshbal: 'Ashbal', trKashafeen: 'Kashafeen',
-    mag1: 'Magmo3a 1', mag2: 'Magmo3a 2',
+    mag1: 'Magmo3a 1', mag2: 'Magmo3a 2', viewCart: 'View cart',
     name: 'Full name', phone: 'Phone number',
     magmo3a: 'Magmo3a', chooseMag: 'Choose…', ash1: '3ashera 1', ash2: '3ashera 2',
     fare2: 'Fare2 (team name)', raht: 'Raht / Tale3a name',
@@ -104,7 +104,7 @@ const T: Record<Lang, Record<string, string>> = {
     cartTitle: 'عربة التسوق', checkoutTitle: 'إتمام الطلب', proceed: 'إتمام الطلب',
     back: 'رجوع للمتجر', backCart: 'رجوع للعربة', browse: 'اتفرج على المنتجات', chooseFare2: 'اختار…',
     trZahrat: 'زهرات', trMorshedat: 'مرشدات', trAshbal: 'أشبال', trKashafeen: 'كشافة',
-    mag1: 'مجموعة 1', mag2: 'مجموعة 2',
+    mag1: 'مجموعة 1', mag2: 'مجموعة 2', viewCart: 'عرض السلة',
     name: 'الاسم بالكامل', phone: 'رقم التليفون',
     magmo3a: 'المجموعة', chooseMag: 'اختار…', ash1: 'عشيرة 1', ash2: 'عشيرة 2',
     fare2: 'الفريق (اسم الفريق)', raht: 'اسم الرهط / الطليعة',
@@ -394,11 +394,16 @@ const App: React.FC = () => {
                                 </button>
                               )}
                               {v && q > 0 && (
-                                <div className="st-stepper">
-                                  <button type="button" onClick={() => change(it, v, -1)}>−</button>
-                                  <span>{q} {t('addedTag')}</span>
-                                  <button type="button" onClick={() => change(it, v, 1)}>+</button>
-                                </div>
+                                <>
+                                  <div className="st-stepper st-item-stepper">
+                                    <button type="button" onClick={() => change(it, v, -1)}>−</button>
+                                    <span>{q}</span>
+                                    <button type="button" onClick={() => change(it, v, 1)}>+</button>
+                                  </div>
+                                  <button type="button" className="st-btn st-btn-green st-add" onClick={() => setView('cart')}>
+                                    {t('viewCart')}
+                                  </button>
+                                </>
                               )}
                             </>
                           )}
