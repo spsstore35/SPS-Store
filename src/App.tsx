@@ -47,6 +47,12 @@ const imagesOf = (v: unknown): string[] => {
 const CATS = ['clothes', 'foulards', 'accessories'] as const;
 type Cat = (typeof CATS)[number];
 const CAT_KEY: Record<Cat, string> = { clothes: 'catClothes', foulards: 'catFoulards', accessories: 'catAccessories' };
+// Antony (voice note, 1 Dec 2026): 3ashera 1 = Zahrat + Morshedat, 3ashera 2 = Ashbal + Kashafeen.
+const TROOPS_BY_MAG: Record<string, { v: string; k: string }[]> = {
+  '3ashera 1': [{ v: 'Zahrat', k: 'trZahrat' }, { v: 'Morshedat', k: 'trMorshedat' }],
+  '3ashera 2': [{ v: 'Ashbal', k: 'trAshbal' }, { v: 'Kashafeen', k: 'trKashafeen' }],
+};
+
 const catOf = (it: Item): Cat => {
   const n = it.name.toLowerCase();
   if (/فولار|foulard|folar|scarf/.test(n)) return 'foulards';
@@ -62,6 +68,9 @@ const T: Record<Lang, Record<string, string>> = {
   en: {
     brand: 'SPS Store', heroBrand: 'SPS STORE', tagline: 'St. Paul Scouts',
     itemsTitle: 'Items for sale', yourOrder: 'Your order', yourDetails: 'Your details', review: 'Review and send',
+    cartTitle: 'Your cart', checkoutTitle: 'Checkout', proceed: 'Proceed to checkout',
+    back: 'Back to store', backCart: 'Back to cart', browse: 'Browse items', chooseFare2: 'Choose…',
+    trZahrat: 'Zahrat', trMorshedat: 'Morshedat', trAshbal: 'Ashbal', trKashafeen: 'Kashafeen',
     name: 'Full name', phone: 'Phone number',
     magmo3a: 'Magmo3a', chooseMag: 'Choose…', ash1: '3ashera 1', ash2: '3ashera 2',
     fare2: 'Fare2 (team name)', raht: 'Raht / Tale3a name',
@@ -77,7 +86,7 @@ const T: Record<Lang, Record<string, string>> = {
     send: 'Send my order', sending: 'Sending…', note: 'Your order counts only after we confirm your payment.',
     items1: 'item', itemsN: 'items',
     eName: 'Please type your name.', ePhone: 'Please type a valid phone number.',
-    eMag: 'Please choose your Magmo3a.', eFare2: 'Please type your Fare2 (team) name.', eRaht: 'Please type your Raht / Tale3a name.',
+    eMag: 'Please choose your Magmo3a.', eFare2: 'Please choose your Fare2 (team).', eRaht: 'Please type your Raht / Tale3a name.',
     eCart: 'Please add at least one item.', ePay: 'Please choose how you will pay: Cash or Instapay.', eCaptcha: 'Please complete the "I am human" check.',
     eGeneric: 'Something went wrong. Please try again.', eRate: 'Too many orders. Please try again later.', eItem: 'One of the items is not available anymore. Please refresh the page.',
     doneTitle: 'Order received', orderNo: 'Order number', next: 'Next step: pay by Instapay',
@@ -91,6 +100,9 @@ const T: Record<Lang, Record<string, string>> = {
   ar: {
     brand: 'متجر SPS', heroBrand: 'SPS STORE', tagline: 'كشافة بولس الرسول',
     itemsTitle: 'المنتجات المتاحة', yourOrder: 'طلبك', yourDetails: 'بياناتك', review: 'راجع وابعت الطلب',
+    cartTitle: 'عربة التسوق', checkoutTitle: 'إتمام الطلب', proceed: 'إتمام الطلب',
+    back: 'رجوع للمتجر', backCart: 'رجوع للعربة', browse: 'اتفرج على المنتجات', chooseFare2: 'اختار…',
+    trZahrat: 'زهرات', trMorshedat: 'مرشدات', trAshbal: 'أشبال', trKashafeen: 'كشافة',
     name: 'الاسم بالكامل', phone: 'رقم التليفون',
     magmo3a: 'المجموعة', chooseMag: 'اختار…', ash1: 'عشيرة 1', ash2: 'عشيرة 2',
     fare2: 'الفريق (اسم الفريق)', raht: 'اسم الرهط / الطليعة',
@@ -106,7 +118,7 @@ const T: Record<Lang, Record<string, string>> = {
     send: 'ابعت الطلب', sending: 'جاري الإرسال…', note: 'طلبك بيتحسب بس بعد ما نتأكد من الدفع.',
     items1: 'منتج', itemsN: 'منتجات',
     eName: 'اكتب اسمك من فضلك.', ePhone: 'اكتب رقم تليفون صحيح.',
-    eMag: 'اختار المجموعة.', eFare2: 'اكتب اسم الفريق.', eRaht: 'اكتب اسم الرهط / الطليعة.',
+    eMag: 'اختار المجموعة.', eFare2: 'اختار الفريق.', eRaht: 'اكتب اسم الرهط / الطليعة.',
     eCart: 'اختار منتج واحد على الأقل.', ePay: 'اختار طريقة الدفع: كاش أو إنستاباي.', eCaptcha: 'أكمل خانة "أنا مش روبوت".',
     eGeneric: 'حصلت مشكلة. حاول تاني.', eRate: 'طلبات كتير. حاول تاني بعد شوية.', eItem: 'منتج من اللي اخترتهم مبقاش متاح. اعمل تحديث للصفحة.',
     doneTitle: 'تم استلام طلبك', orderNo: 'رقم الطلب', next: 'الخطوة الجاية: الدفع بإنستاباي',
@@ -151,9 +163,22 @@ const App: React.FC = () => {
   const instaNumRef = useRef<HTMLInputElement | null>(null);
   const [photos, setPhotos] = useState<{ imgs: string[]; idx: number } | null>(null);
   const [optOpen, setOptOpen] = useState<Record<string, boolean>>({});
+  const [view, setViewRaw] = useState<'shop' | 'cart' | 'checkout'>(
+    () => (typeof location !== 'undefined' && location.hash === '#checkout' ? 'checkout'
+      : typeof location !== 'undefined' && location.hash === '#cart' ? 'cart' : 'shop'));
+  const setView = (v: 'shop' | 'cart' | 'checkout') => {
+    setViewRaw(v);
+    if (typeof history !== 'undefined') history.replaceState(null, '', v === 'shop' ? location.pathname : `#${v}`);
+    window.scrollTo(0, 0);
+  };
+  useEffect(() => {
+    const f = () => setViewRaw(location.hash === '#checkout' ? 'checkout' : location.hash === '#cart' ? 'cart' : 'shop');
+    window.addEventListener('hashchange', f);
+    return () => window.removeEventListener('hashchange', f);
+  }, []);
 
   useEffect(() => {
-    call({ action: 'list' }).then(({ ok, data }) => {
+    call({ action: 'list', surface: 'store' }).then(({ ok, data }) => {
       setLoading(false);
       if (!ok) return setLoadErr(true);
       setOpen(Boolean(data.open));
@@ -242,7 +267,7 @@ const App: React.FC = () => {
       <header className="st-header">
         <img src={logoUrl} alt="SPS" className="st-logo" />
         <span className="st-brand">{t('brand')}</span>
-        <button type="button" className="st-cartpill" aria-label={t('cartLabel')} onClick={() => scrollTo('order')}>
+        <button type="button" className="st-cartpill" aria-label={t('cartLabel')} onClick={() => setView('cart')}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 7h12l1.5 13.5a1 1 0 0 1-1 1.1h-13a1 1 0 0 1-1-1.1L6 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
           <strong>{count}</strong>
         </button>
@@ -287,6 +312,8 @@ const App: React.FC = () => {
         </main>
       ) : (
         <>
+          {view === 'shop' && (
+          <>
           <section className="st-hero">
             <img src={coverUrl} alt="SPS" className="st-hero-img" />
             <div className="st-hero-overlay">
@@ -303,6 +330,8 @@ const App: React.FC = () => {
               ))}
             </nav>
           )}
+          </>
+          )}
 
           <main className="st-main">
             {loading ? (
@@ -315,6 +344,8 @@ const App: React.FC = () => {
               <p className="st-muted">{t('none')}</p>
             ) : (
               <>
+                {view === 'shop' && (
+                <>
                 {byCat.map((g) => (
                 <section key={g.cat} id={`cat-${g.cat}`} className="st-catsec">
                 <h2 className="st-h2 st-sect">{t(CAT_KEY[g.cat])}</h2>
@@ -379,15 +410,24 @@ const App: React.FC = () => {
                 </div>
                 </section>
                 ))}
+                </>
+                )}
 
-                <h2 className="st-h2 st-sect" id="order">{t('yourOrder')}</h2>
+                {view === 'cart' && (
+                <>
+                <h1 className="st-h1">{t('cartTitle')}</h1>
+                <p><button type="button" className="st-link st-back" onClick={() => setView('shop')}>{lang === 'ar' ? '→' : '←'} {t('back')}</button></p>
                 <section className="st-card">
                   {cart.length === 0 ? (
-                    <p className="st-muted">{t('empty')}</p>
+                    <>
+                      <p className="st-muted">{t('empty')}</p>
+                      <button type="button" className="st-btn st-btn-outline" onClick={() => setView('shop')}>{t('browse')}</button>
+                    </>
                   ) : (
                     <>
                       {cart.map((l) => (
                         <div key={l.variantId} className="st-line">
+                          {l.item.images.length > 0 && <img src={l.item.images[0]} alt="" className="st-line-img" />}
                           <div className="st-line-name">
                             {l.item.name} <span className="st-muted">({vLabel(l.variant)})</span>
                           </div>
@@ -412,7 +452,19 @@ const App: React.FC = () => {
                     </>
                   )}
                 </section>
+                <p className="st-pickup">{t('pickup')}</p>
+                {cart.length > 0 && (
+                  <button type="button" className="st-btn st-btn-green st-send" onClick={() => setView('checkout')}>
+                    {t('proceed')}
+                  </button>
+                )}
+                </>
+                )}
 
+                {view === 'checkout' && (
+                <>
+                <h1 className="st-h1">{t('checkoutTitle')}</h1>
+                <p><button type="button" className="st-link st-back" onClick={() => setView('cart')}>{lang === 'ar' ? '→' : '←'} {t('backCart')}</button></p>
                 <h2 className="st-h2 st-sect">{t('yourDetails')}</h2>
                 <section className="st-card st-form">
                   <label className="st-label">{t('name')}</label>
@@ -424,14 +476,17 @@ const App: React.FC = () => {
                     selectClassName="st-input st-phonesel" inputClassName={box} />
 
                   <label className="st-label">{t('magmo3a')}</label>
-                  <select className={box} value={magmo3a} onChange={(e) => setMagmo3a(e.target.value)}>
+                  <select className={box} value={magmo3a} onChange={(e) => { setMagmo3a(e.target.value); setFare2(''); }}>
                     <option value="">{t('chooseMag')}</option>
                     <option value="3ashera 1">{t('ash1')}</option>
                     <option value="3ashera 2">{t('ash2')}</option>
                   </select>
 
                   <label className="st-label">{t('fare2')}</label>
-                  <input className={box} value={fare2} onChange={(e) => setFare2(e.target.value)} maxLength={24} />
+                  <select className={box} value={fare2} onChange={(e) => setFare2(e.target.value)} disabled={!magmo3a}>
+                    <option value="">{t('chooseFare2')}</option>
+                    {(TROOPS_BY_MAG[magmo3a] || []).map((tr) => <option key={tr.v} value={tr.v}>{t(tr.k)}</option>)}
+                  </select>
 
                   <label className="st-label">{t('raht')}</label>
                   <input className={box} value={raht} onChange={(e) => setRaht(e.target.value)} maxLength={24} />
@@ -478,6 +533,8 @@ const App: React.FC = () => {
                     {busy ? t('sending') : t('send')}
                   </button>
                 </section>
+                </>
+                )}
               </>
             )}
           </main>
