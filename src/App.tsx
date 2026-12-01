@@ -44,13 +44,23 @@ const imagesOf = (v: unknown): string[] => {
   }
   return [v];
 };
+const CATS = ['clothes', 'foulards', 'accessories'] as const;
+type Cat = (typeof CATS)[number];
+const CAT_KEY: Record<Cat, string> = { clothes: 'catClothes', foulards: 'catFoulards', accessories: 'catAccessories' };
+const catOf = (it: Item): Cat => {
+  const n = it.name.toLowerCase();
+  if (/فولار|foulard|folar|scarf/.test(n)) return 'foulards';
+  if (/تيشيرت|قميص|t-?shirt|shirt|hoodie|هودي|بلوفر|جاكيت|jacket/.test(n)) return 'clothes';
+  return 'accessories';
+};
+
 const vLabel = (v: Variant) =>
   [v.size && v.size !== 'One Size' ? v.size : '', v.color && v.color !== 'Standard' ? v.color : '']
     .filter(Boolean).join(' · ') || 'Standard';
 
 const T: Record<Lang, Record<string, string>> = {
   en: {
-    brand: 'SPS Store', sub: 'The official SPS scout store. Order here and pick up from the church. No account needed.',
+    brand: 'SPS Store', heroBrand: 'SPS STORE', tagline: 'St. Paul Scouts',
     itemsTitle: 'Items for sale', yourOrder: 'Your order', yourDetails: 'Your details', review: 'Review and send',
     name: 'Full name', phone: 'Phone number',
     magmo3a: 'Magmo3a', chooseMag: 'Choose…', ash1: '3ashera 1', ash2: '3ashera 2',
@@ -75,9 +85,11 @@ const T: Record<Lang, Record<string, string>> = {
     cashTitle: 'You chose to pay cash', cashDone: 'Please send your name and order number {n} on WhatsApp to {w} and we will arrange the cash payment with you.',
     countsAfter: 'Your order counts only after we check your payment.', countsAfterCash: 'Your order counts only after we receive your payment.',
     wa: 'Open WhatsApp', close: 'Close', enlarge: 'Enlarge photo', lang: 'العربية', egp: 'EGP', photosOf: 'of',
+    catClothes: 'Clothes', catFoulards: 'Foulards', catAccessories: 'Accessories',
+    viewOptions: 'View options', addCart: 'Add to cart', cartLabel: 'Cart', footerTag: 'The official SPS store. Pickup from the church.',
   },
   ar: {
-    brand: 'متجر SPS', sub: 'المتجر الرسمي لمخازن SPS. اطلب من هنا واستلم من الكنيسة. من غير تسجيل.',
+    brand: 'متجر SPS', heroBrand: 'SPS STORE', tagline: 'كشافة بولس الرسول',
     itemsTitle: 'المنتجات المتاحة', yourOrder: 'طلبك', yourDetails: 'بياناتك', review: 'راجع وابعت الطلب',
     name: 'الاسم بالكامل', phone: 'رقم التليفون',
     magmo3a: 'المجموعة', chooseMag: 'اختار…', ash1: 'عشيرة 1', ash2: 'عشيرة 2',
@@ -102,6 +114,8 @@ const T: Record<Lang, Record<string, string>> = {
     cashTitle: 'اخترت الدفع كاش', cashDone: 'ابعت اسمك ورقم الطلب {n} على واتساب على {w} ونرتب معاك الدفع كاش.',
     countsAfter: 'طلبك بيتحسب بس بعد ما نتأكد من الدفع.', countsAfterCash: 'طلبك بيتحسب بس بعد ما نستلم الدفع.',
     wa: 'افتح واتساب', close: 'إغلاق', enlarge: 'كبّر الصورة', lang: 'English', egp: 'جنيه', photosOf: 'من',
+    catClothes: 'ملابس', catFoulards: 'فولارات', catAccessories: 'إكسسوارات',
+    viewOptions: 'عرض الخيارات', addCart: 'أضف إلى عربة التسوق', cartLabel: 'عربة التسوق', footerTag: 'المتجر الرسمي لكشافة بولس الرسول. الاستلام من الكنيسة.',
   },
 };
 
@@ -136,6 +150,7 @@ const App: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const instaNumRef = useRef<HTMLInputElement | null>(null);
   const [photos, setPhotos] = useState<{ imgs: string[]; idx: number } | null>(null);
+  const [optOpen, setOptOpen] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     call({ action: 'list' }).then(({ ok, data }) => {
@@ -152,6 +167,12 @@ const App: React.FC = () => {
   const chosenVariant = (it: Item) =>
     it.variants.find((v) => v.id === (pick[it.id] || (it.variants.length === 1 ? it.variants[0].id : '')));
   const qtyOf = (vid: string) => cart.find((l) => l.variantId === vid)?.qty || 0;
+  const byCat = useMemo(() => {
+    const g: Record<string, Item[]> = {};
+    for (const it of items) { const c = catOf(it); (g[c] = g[c] || []).push(it); }
+    return CATS.filter((c) => (g[c] || []).length > 0).map((c) => ({ cat: c, list: g[c] }));
+  }, [items]);
+  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   const change = (it: Item, v: Variant, d: number) =>
     setCart((c) => {
@@ -221,6 +242,10 @@ const App: React.FC = () => {
       <header className="st-header">
         <img src={logoUrl} alt="SPS" className="st-logo" />
         <span className="st-brand">{t('brand')}</span>
+        <button type="button" className="st-cartpill" aria-label={t('cartLabel')} onClick={() => scrollTo('order')}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 7h12l1.5 13.5a1 1 0 0 1-1 1.1h-13a1 1 0 0 1-1-1.1L6 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
+          <strong>{count}</strong>
+        </button>
         <button type="button" className="st-lang" onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}>{t('lang')}</button>
       </header>
 
@@ -255,7 +280,7 @@ const App: React.FC = () => {
               </>
             )}
             <p className="st-pickup">{t('pickup')}</p>
-            <a className="st-btn st-btn-olive st-wa" href={`${WA_LINK}?text=${waText}`} target="_blank" rel="noreferrer">
+            <a className="st-btn st-btn-green st-wa" href={`${WA_LINK}?text=${waText}`} target="_blank" rel="noreferrer">
               {t('wa')}
             </a>
           </section>
@@ -265,10 +290,19 @@ const App: React.FC = () => {
           <section className="st-hero">
             <img src={coverUrl} alt="SPS" className="st-hero-img" />
             <div className="st-hero-overlay">
-              <h1 className="st-hero-title">{t('brand')}</h1>
-              <p className="st-hero-sub">{t('sub')}</p>
+              <h1 className="st-hero-title">{t('heroBrand')}</h1>
+              <p className="st-hero-sub">{t('tagline')}</p>
             </div>
           </section>
+          {byCat.length > 1 && (
+            <nav className="st-cats">
+              {byCat.map((g) => (
+                <button key={g.cat} type="button" className="st-catpill" onClick={() => scrollTo(`cat-${g.cat}`)}>
+                  {t(CAT_KEY[g.cat])}
+                </button>
+              ))}
+            </nav>
+          )}
 
           <main className="st-main">
             {loading ? (
@@ -281,9 +315,11 @@ const App: React.FC = () => {
               <p className="st-muted">{t('none')}</p>
             ) : (
               <>
-                <h2 className="st-h2 st-sect">{t('itemsTitle')}</h2>
+                {byCat.map((g) => (
+                <section key={g.cat} id={`cat-${g.cat}`} className="st-catsec">
+                <h2 className="st-h2 st-sect">{t(CAT_KEY[g.cat])}</h2>
                 <div className="st-grid">
-                  {items.map((it) => {
+                  {g.list.map((it) => {
                     const v = chosenVariant(it);
                     const q = v ? qtyOf(v.id) : 0;
                     return (
@@ -301,39 +337,50 @@ const App: React.FC = () => {
                             {it.price} {t('egp')}
                             {it.required_pct < 100 && <span className="st-badge">{t('payNow', { p: it.required_pct })}</span>}
                           </div>
-                          {it.variants.length > 1 && (
-                            <div className="st-chips">
-                              {it.variants.map((vv) => (
-                                <button key={vv.id} type="button"
-                                  className={'st-chip' + (v?.id === vv.id ? ' st-chip-on' : '')}
-                                  onClick={() => setPick((p) => ({ ...p, [it.id]: vv.id }))}>
-                                  {vLabel(vv)}
+                          {it.variants.length > 1 && !optOpen[it.id] && q === 0 ? (
+                            <button type="button" className="st-btn st-btn-outline st-add"
+                              onClick={() => setOptOpen((p) => ({ ...p, [it.id]: true }))}>
+                              {t('viewOptions')}
+                            </button>
+                          ) : (
+                            <>
+                              {it.variants.length > 1 && (
+                                <div className="st-chips">
+                                  {it.variants.map((vv) => (
+                                    <button key={vv.id} type="button"
+                                      className={'st-chip' + (v?.id === vv.id ? ' st-chip-on' : '')}
+                                      onClick={() => setPick((p) => ({ ...p, [it.id]: vv.id }))}>
+                                      {vLabel(vv)}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                              {v && q === 0 && (
+                                <button type="button" className="st-btn st-btn-green st-add" onClick={() => change(it, v, 1)}>
+                                  {t('addCart')}
                                 </button>
-                              ))}
-                            </div>
+                              )}
+                              {v && q > 0 && (
+                                <div className="st-stepper">
+                                  <button type="button" onClick={() => change(it, v, -1)}>−</button>
+                                  <span>{q} {t('addedTag')}</span>
+                                  <button type="button" onClick={() => change(it, v, 1)}>+</button>
+                                </div>
+                              )}
+                            </>
                           )}
                           {it.size_chart && (
                             <a className="st-link" href={it.size_chart} target="_blank" rel="noreferrer">{t('sizeChart')}</a>
-                          )}
-                          {v && q === 0 && (
-                            <button type="button" className="st-btn st-btn-olive st-add" onClick={() => change(it, v, 1)}>
-                              {t('add')}
-                            </button>
-                          )}
-                          {v && q > 0 && (
-                            <div className="st-stepper">
-                              <button type="button" onClick={() => change(it, v, -1)}>−</button>
-                              <span>{q} {t('addedTag')}</span>
-                              <button type="button" onClick={() => change(it, v, 1)}>+</button>
-                            </div>
                           )}
                         </div>
                       </div>
                     );
                   })}
                 </div>
+                </section>
+                ))}
 
-                <h2 className="st-h2 st-sect">{t('yourOrder')}</h2>
+                <h2 className="st-h2 st-sect" id="order">{t('yourOrder')}</h2>
                 <section className="st-card">
                   {cart.length === 0 ? (
                     <p className="st-muted">{t('empty')}</p>
@@ -427,7 +474,7 @@ const App: React.FC = () => {
                   <p className="st-muted">{t('note')}</p>
                   <Captcha onToken={(tok) => { tokenRef.current = tok; }} resetKey={capKey} />
                   {err && <p className="st-err">{err}</p>}
-                  <button type="button" className="st-btn st-btn-olive st-send" disabled={busy} onClick={submit}>
+                  <button type="button" className="st-btn st-btn-green st-send" disabled={busy} onClick={submit}>
                     {busy ? t('sending') : t('send')}
                   </button>
                 </section>
@@ -448,11 +495,16 @@ const App: React.FC = () => {
                   {photos.idx + 1} {t('photosOf')} {photos.imgs.length}
                 </button>
               )}
-              <button type="button" className="st-btn st-btn-olive" onClick={() => setPhotos(null)}>{t('close')}</button>
+              <button type="button" className="st-btn st-btn-green" onClick={() => setPhotos(null)}>{t('close')}</button>
             </div>
           </div>
         </div>
       )}
+
+      <footer className="st-footer">
+        <a className="st-footer-wa" href={WA_LINK} target="_blank" rel="noreferrer">WhatsApp: 01215556301</a>
+        <p className="st-footer-tag">{t('footerTag')}</p>
+      </footer>
     </div>
   );
 };
