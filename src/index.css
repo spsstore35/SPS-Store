@@ -235,3 +235,22 @@ body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, san
 .st-detail-sizes { font-size: 13px; font-weight: 800; color: var(--muted); margin: 16px 0 6px; }
 .st-detail-add { width: 100%; margin-top: 14px; }
 .st-detail-stepper { margin-top: 14px; }
+
+/* All devices: hamburger, then logo+name, cart far right */
+.st-menuwrap { order: 1; }
+.st-brandbtn { order: 2; }
+.st-headspacer { order: 3; }
+.st-cartpill { order: 4; }
+
+/* Tablet & desktop: roomier item detail view */
+@media (min-width: 768px) {
+  .st-detail-imgwrap { max-width: 540px; }
+  .st-detail-img { max-height: 460px; }
+  .st-detail-name { font-size: 24px; }
+  .st-detail .st-item-price { font-size: 18px; }
+  .st-detail-desc { font-size: 15px; max-width: 640px; }
+  .st-detail-sizes { font-size: 15px; }
+  .st-detail .st-chip { font-size: 15px; padding: 10px 18px; }
+  .st-detail .st-chips { gap: 10px; }
+  .st-detail-add, .st-detail-stepper { max-width: 320px; }
+}
