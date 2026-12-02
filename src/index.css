@@ -17,6 +17,7 @@ body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, san
 
 /* Header */
 .st-header {
+  direction: ltr;
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; gap: 10px;
   background: #fff; color: var(--ink);
@@ -33,6 +34,7 @@ body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, san
 .st-menu-panel button { display: block; width: 100%; text-align: start; padding: 12px 14px; background: none; border: 0; font: inherit; font-weight: 600; color: #0f172a; cursor: pointer; }
 .st-menu-panel button + button { border-top: 1px solid #f1f5f9; }
 .st-menu-panel button:active { background: #f8fafc; }
+.st-menu-panel button.st-menu-lang { color: var(--green); font-weight: 800; }
 .st-about-title { padding: 18px 16px 0; }
 .st-about-card { line-height: 1.75; color: #1e293b; }
 .st-about-card p + p { margin-top: 12px; }
@@ -43,11 +45,8 @@ body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, san
 .st-help-title { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
 .st-help-text { line-height: 1.7; color: #cffafe; margin-bottom: 16px; }
 .st-contact { display: block; text-align: center; text-decoration: none; padding: 13px; border-radius: 10px; background: #fff !important; color: #155e75 !important; font-weight: 800; }
-.st-brandbtn { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; background: none; border: 0; padding: 0; cursor: pointer; text-align: start; font: inherit; color: inherit; }
-.st-lang {
-  border: 1px solid var(--line); background: #fff; color: var(--ink);
-  border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer;
-}
+.st-brandbtn { display: flex; align-items: center; gap: 10px; min-width: 0; background: none; border: 0; padding: 0; cursor: pointer; text-align: start; font: inherit; color: inherit; }
+.st-headspacer { flex: 1; }
 .st-cartpill {
   display: inline-flex; align-items: center; gap: 6px;
   border: 1px solid var(--line); background: #fff; color: var(--ink);
@@ -113,6 +112,7 @@ body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, san
 }
 .st-item-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .st-item-name { font-weight: 700; font-size: 15px; }
+.st-item-namebtn { display: block; background: none; border: 0; padding: 0; margin: 0; text-align: start; cursor: pointer; font: inherit; font-weight: 700; font-size: 15px; color: inherit; }
 .st-item-price { font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .st-badge { background: var(--gold); color: #3b2f04; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 8px; }
 .st-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -223,3 +223,15 @@ body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, san
 .st-nav:active { transform: translateY(-50%) scale(.93); }
 .st-nav-prev { left: 10px; }
 .st-nav-next { right: 10px; }
+
+/* Item detail view */
+.st-detail { margin-top: 4px; }
+.st-detail-imgwrap { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #f8fafc; }
+.st-detail-imgbtn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.st-detail-img { width: 100%; max-height: 430px; object-fit: contain; display: block; }
+.st-detail-count { position: absolute; bottom: 10px; inset-inline-end: 10px; background: rgba(15,23,42,.62); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.st-detail-name { font-size: 20px; font-weight: 800; margin-top: 14px; }
+.st-detail-desc { color: var(--muted); margin-top: 8px; white-space: pre-line; line-height: 1.65; unicode-bidi: plaintext; }
+.st-detail-sizes { font-size: 13px; font-weight: 800; color: var(--muted); margin: 16px 0 6px; }
+.st-detail-add { width: 100%; margin-top: 14px; }
+.st-detail-stepper { margin-top: 14px; }
