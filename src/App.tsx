@@ -204,7 +204,8 @@ const App: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const instaNumRef = useRef<HTMLInputElement | null>(null);
   const [photos, setPhotos] = useState<{ imgs: string[]; idx: number } | null>(null);
-  const [optOpen, setOptOpen] = useState<Record<string, boolean>>({});
+  const [detail, setDetail] = useState<Item | null>(null);
+  const [dIdx, setDIdx] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [view, setViewRaw] = useState<'shop' | 'cart' | 'checkout' | 'about'>(
     () => (typeof location !== 'undefined' && location.hash === '#checkout' ? 'checkout'
@@ -213,9 +214,11 @@ const App: React.FC = () => {
   const setView = (v: 'shop' | 'cart' | 'checkout' | 'about') => {
     setViewRaw(v);
     setMenuOpen(false);
+    setDetail(null);
     if (typeof history !== 'undefined') history.replaceState(null, '', v === 'shop' ? location.pathname : `#${v}`);
     window.scrollTo(0, 0);
   };
+  const openDetail = (it: Item) => { setDIdx(0); setDetail(it); window.scrollTo(0, 0); };
   useEffect(() => {
     const f = () => setViewRaw(location.hash === '#checkout' ? 'checkout' : location.hash === '#cart' ? 'cart' : location.hash === '#about' ? 'about' : 'shop');
     window.addEventListener('hashchange', f);
@@ -324,9 +327,11 @@ const App: React.FC = () => {
               <button type="button" role="menuitem" onClick={() => setView('shop')}>{t('mHome')}</button>
               <button type="button" role="menuitem" onClick={() => setView('about')}>{t('mAbout')}</button>
               <button type="button" role="menuitem" onClick={() => setView('cart')}>{t('mCart')}</button>
+              <button type="button" role="menuitem" className="st-menu-lang" onClick={() => { setLang(lang === 'en' ? 'ar' : 'en'); setMenuOpen(false); }}>{t('lang')}</button>
             </div>
           )}
         </div>
+        <div className="st-headspacer" />
         <button type="button" className="st-brandbtn" onClick={goHome} aria-label={t('brand')}>
           <img src={logoUrl} alt="SPS" className="st-logo" />
           <span className="st-brand">{t('brand')}</span>
@@ -335,7 +340,6 @@ const App: React.FC = () => {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 7h12l1.5 13.5a1 1 0 0 1-1 1.1h-13a1 1 0 0 1-1-1.1L6 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
           <strong>{count}</strong>
         </button>
-        <button type="button" className="st-lang" onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}>{t('lang')}</button>
       </header>
 
       {done ? (
@@ -397,7 +401,7 @@ const App: React.FC = () => {
             </main>
           )}
 
-          {view === 'shop' && (
+          {view === 'shop' && !detail && (
           <>
           <section className="st-hero">
             <img src={coverUrl} alt="SPS" className="st-hero-img" />
@@ -429,7 +433,70 @@ const App: React.FC = () => {
               <p className="st-muted">{t('none')}</p>
             ) : (
               <>
-                {view === 'shop' && (
+                {view === 'shop' && detail && (() => {
+                  const it = detail;
+                  const dv = chosenVariant(it);
+                  const dq = dv ? qtyOf(dv.id) : 0;
+                  return (
+                  <section className="st-detail">
+                    <p><button type="button" className="st-link st-back" onClick={() => setDetail(null)}>{lang === 'ar' ? '→' : '←'} {t('back')}</button></p>
+                    {it.images.length > 0 && (
+                      <div className="st-detail-imgwrap">
+                        <button type="button" className="st-detail-imgbtn" aria-label={t('enlarge')}
+                          onClick={() => setPhotos({ imgs: it.images, idx: dIdx })}>
+                          <img src={it.images[dIdx] || it.images[0]} alt={it.name} className="st-detail-img" />
+                        </button>
+                        {it.images.length > 1 && (
+                          <>
+                            <button type="button" className="st-nav st-nav-prev" aria-label={t('prevPhoto')}
+                              onClick={() => setDIdx((i) => (i - 1 + it.images.length) % it.images.length)}>&lsaquo;</button>
+                            <button type="button" className="st-nav st-nav-next" aria-label={t('nextPhoto')}
+                              onClick={() => setDIdx((i) => (i + 1) % it.images.length)}>&rsaquo;</button>
+                            <span className="st-detail-count">{dIdx + 1} {t('photosOf')} {it.images.length}</span>
+                          </>
+                        )}
+                      </div>
+                    )}
+                    <div className="st-detail-name">{it.name}</div>
+                    <div className="st-item-price">
+                      {it.price} {t('egp')}
+                      {it.required_pct < 100 && <span className="st-badge">{t('payNow', { p: it.required_pct })}</span>}
+                    </div>
+                    {it.size_chart && (
+                      <a className="st-link" href={it.size_chart} target="_blank" rel="noreferrer">{t('sizeChart')}</a>
+                    )}
+                    {it.description && <p className="st-detail-desc">{it.description}</p>}
+                    {it.variants.length > 1 && (
+                      <>
+                        <div className="st-detail-sizes">{t('chooseSize')}</div>
+                        <div className="st-chips">
+                          {it.variants.map((vv) => (
+                            <button key={vv.id} type="button"
+                              className={'st-chip' + (dv?.id === vv.id ? ' st-chip-on' : '')}
+                              onClick={() => setPick((p) => ({ ...p, [it.id]: vv.id }))}>
+                              {vLabel(vv)}
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                    {dv && dq === 0 && (
+                      <button type="button" className="st-btn st-btn-green st-add st-detail-add" onClick={() => change(it, dv, 1)}>
+                        {t('addCart')}
+                      </button>
+                    )}
+                    {dv && dq > 0 && (
+                      <div className="st-stepper st-detail-stepper">
+                        <button type="button" onClick={() => change(it, dv, -1)}>−</button>
+                        <span>{dq}</span>
+                        <button type="button" onClick={() => change(it, dv, 1)}>+</button>
+                      </div>
+                    )}
+                  </section>
+                  );
+                })()}
+
+                {view === 'shop' && !detail && (
                 <>
                 {byCat.map((g) => (
                 <section key={g.cat} id={`cat-${g.cat}`} className="st-catsec">
@@ -441,36 +508,25 @@ const App: React.FC = () => {
                     return (
                       <div key={it.id} className="st-card st-item">
                         {it.images.length > 0 && (
-                          <button type="button" className="st-item-imgbtn" aria-label={t('enlarge')}
-                            onClick={() => setPhotos({ imgs: it.images, idx: 0 })}>
+                          <button type="button" className="st-item-imgbtn" aria-label={it.name}
+                            onClick={() => openDetail(it)}>
                             <img src={it.images[0]} alt={it.name} className="st-item-img" loading="lazy" />
                             {it.images.length > 1 && <span className="st-item-photos">{it.images.length} {t('photos')}</span>}
                           </button>
                         )}
                         <div className="st-item-body">
-                          <div className="st-item-name">{it.name}</div>
+                          <button type="button" className="st-item-name st-item-namebtn" onClick={() => openDetail(it)}>{it.name}</button>
                           <div className="st-item-price">
                             {it.price} {t('egp')}
                             {it.required_pct < 100 && <span className="st-badge">{t('payNow', { p: it.required_pct })}</span>}
                           </div>
-                          {it.variants.length > 1 && !optOpen[it.id] && q === 0 ? (
+                          {it.variants.length > 1 ? (
                             <button type="button" className="st-btn st-btn-outline st-add"
-                              onClick={() => setOptOpen((p) => ({ ...p, [it.id]: true }))}>
+                              onClick={() => openDetail(it)}>
                               {t('viewOptions')}
                             </button>
                           ) : (
                             <>
-                              {it.variants.length > 1 && (
-                                <div className="st-chips">
-                                  {it.variants.map((vv) => (
-                                    <button key={vv.id} type="button"
-                                      className={'st-chip' + (v?.id === vv.id ? ' st-chip-on' : '')}
-                                      onClick={() => setPick((p) => ({ ...p, [it.id]: vv.id }))}>
-                                      {vLabel(vv)}
-                                    </button>
-                                  ))}
-                                </div>
-                              )}
                               {v && q === 0 && (
                                 <button type="button" className="st-btn st-btn-green st-add" onClick={() => change(it, v, 1)}>
                                   {t('addCart')}
