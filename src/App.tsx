@@ -245,6 +245,14 @@ const App: React.FC = () => {
     for (const it of items) { const c = catOf(it); (g[c] = g[c] || []).push(it); }
     return CATS.filter((c) => (g[c] || []).length > 0).map((c) => ({ cat: c, list: g[c] }));
   }, [items]);
+  // Only the first row of product cards is on screen when the shop opens, so those images stay eager
+  // and everything below them is lazy (native browser lazy loading).
+  const cardOrder = useMemo(() => {
+    const order: Record<string, number> = {};
+    let i = 0;
+    for (const g of byCat) for (const it of g.list) order[it.id] = i++;
+    return order;
+  }, [byCat]);
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   const change = (it: Item, v: Variant, d: number) =>
@@ -390,7 +398,7 @@ const App: React.FC = () => {
                 <p>{t('aboutP3')}</p>
                 <p>{t('aboutP4')}</p>
               </section>
-              <img src={teamUrl} alt={t('storeTeam')} className="st-team-img" />
+              <img src={teamUrl} alt={t('storeTeam')} className="st-team-img" width={640} height={307} loading="lazy" decoding="async" />
               <h2 className="st-h2 st-team-title">{t('storeTeam')}</h2>
               <p className="st-team-line" dir="rtl">{t('alwaysHere')}</p>
               <section className="st-help">
@@ -404,7 +412,7 @@ const App: React.FC = () => {
           {view === 'shop' && !detail && (
           <>
           <section className="st-hero">
-            <img src={coverUrl} alt="SPS" className="st-hero-img" />
+            <img src={coverUrl} alt="SPS" className="st-hero-img" width={2048} height={1262} fetchPriority="high" decoding="async" />
             <div className="st-hero-overlay">
               <h1 className="st-hero-title">{t('heroBrand')}</h1>
               <p className="st-hero-sub">{t('tagline')}</p>
@@ -444,7 +452,7 @@ const App: React.FC = () => {
                       <div className="st-detail-imgwrap">
                         <button type="button" className="st-detail-imgbtn" aria-label={t('enlarge')}
                           onClick={() => setPhotos({ imgs: it.images, idx: dIdx })}>
-                          <img src={it.images[dIdx] || it.images[0]} alt={it.name} className="st-detail-img" />
+                          <img src={it.images[dIdx] || it.images[0]} alt={it.name} className="st-detail-img" width={800} height={600} fetchPriority="high" decoding="async" />
                         </button>
                         {it.images.length > 1 && (
                           <>
@@ -510,7 +518,8 @@ const App: React.FC = () => {
                         {it.images.length > 0 && (
                           <button type="button" className="st-item-imgbtn" aria-label={it.name}
                             onClick={() => openDetail(it)}>
-                            <img src={it.images[0]} alt={it.name} className="st-item-img" loading="lazy" />
+                            <img src={it.images[0]} alt={it.name} className="st-item-img" width={800} height={600}
+                              loading={(cardOrder[it.id] ?? 99) < 4 ? 'eager' : 'lazy'} decoding="async" />
                             {it.images.length > 1 && <span className="st-item-photos">{it.images.length} {t('photos')}</span>}
                           </button>
                         )}
@@ -568,7 +577,7 @@ const App: React.FC = () => {
                     <>
                       {cart.map((l) => (
                         <div key={l.variantId} className="st-line">
-                          {l.item.images.length > 0 && <img src={l.item.images[0]} alt="" className="st-line-img" />}
+                          {l.item.images.length > 0 && <img src={l.item.images[0]} alt="" className="st-line-img" width={46} height={46} loading="lazy" decoding="async" />}
                           <div className="st-line-name">
                             {l.item.name} <span className="st-muted">({vLabel(l.variant)})</span>
                           </div>
@@ -696,7 +705,7 @@ const App: React.FC = () => {
         <div className="st-modal" onClick={() => setPhotos(null)}>
           <div className="st-modal-box" onClick={(e) => e.stopPropagation()}>
             <div className="st-modal-imgwrap">
-              <img src={photos.imgs[photos.idx]} alt="" className="st-modal-img" />
+              <img src={photos.imgs[photos.idx]} alt="" className="st-modal-img" decoding="async" />
               {photos.imgs.length > 1 && (
                 <>
                   <button type="button" className="st-nav st-nav-prev" aria-label={t('prevPhoto')}
